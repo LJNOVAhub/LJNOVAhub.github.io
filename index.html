@@ -1,608 +1,669 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>LJNOVA 4K CCTV HQ | غرفة المراقبة الأمنية المباشرة</title>
-  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <title>LJNOVA — Virtual AI OS Master</title>
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root {
       --gold: #f59e0b;
+      --gold-dark: #d97706;
       --blue: #38bdf8;
-      --cctv-red: #ef4444;
-      --cctv-green: #10b981;
-      --panel-bg: rgba(6, 11, 24, 0.9);
-      --border: rgba(56, 189, 248, 0.2);
+      --bg: #040817;
+      --panel: rgba(10, 18, 42, 0.92);
+      --border: rgba(212, 175, 55, 0.35);
       --text: #f8fafc;
+      --text-muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Readex Pro', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #030611; color: var(--text); overflow: hidden; width: 100vw; height: 100vh; position: relative; user-select: none; }
+    body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; user-select: none; }
 
-    #canvas3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; outline: none; }
+    /* CCTV HUD Header */
+    #top { display: flex; gap: 8px; align-items: center; padding: 8px 16px; background: #070d22; border-bottom: 1.5px solid var(--border); flex-wrap: wrap; z-index: 10; }
+    .brand-box { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .brand-box b { color: var(--gold); letter-spacing: 2px; font-size: 1.2rem; font-weight: 900; }
+    .rec-box { display: flex; align-items: center; gap: 6px; color: #ef4444; font-weight: 800; font-size: 0.75rem; font-family: 'Share Tech Mono', monospace; }
+    .rec-dot { width: 9px; height: 9px; background: #ef4444; border-radius: 50%; box-shadow: 0 0 8px #ef4444; animation: blink 1s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    .live-clock { font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; color: var(--blue); }
 
-    /* CCTV Security Lens Grid & Scanlines */
-    .cctv-overlay-fx { position: absolute; inset: 0; pointer-events: none; z-index: 15; background: radial-gradient(circle, transparent 65%, rgba(0,0,0,0.7) 100%); }
-    .cctv-scanline { position: absolute; inset: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%); background-size: 100% 4px; pointer-events: none; opacity: 0.6; }
+    .nav-actions { display: flex; gap: 6px; align-items: center; }
+    button { background: #101c42; color: #e8ecf8; border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px; cursor: pointer; font-size: 0.78rem; font-weight: 700; transition: 0.2s; }
+    button:hover { background: #1a2c66; border-color: var(--gold); }
+    button.go { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); color: #000; font-weight: 800; border: none; }
+    .btn-wa-top { background: #25d366 !important; color: white !important; border: none !important; display: flex; align-items: center; gap: 4px; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.78rem; }
+
+    /* Canvas Frame */
+    #wrap { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; padding: 6px; position: relative; }
+    canvas { max-width: 100%; max-height: 100%; border-radius: 12px; border: 1.5px solid var(--border); box-shadow: 0 0 35px rgba(0, 0, 0, 0.8); background: #070e24; }
+
+    /* CCTV Corner Brackets */
+    .cctv-lens { position: absolute; inset: 10px; pointer-events: none; }
+    .c-corner { position: absolute; width: 25px; height: 25px; border: 2px solid var(--blue); opacity: 0.5; }
+    .c-corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; }
+    .c-corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; }
+    .c-corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; }
+    .c-corner.br { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+    /* Command Bar */
+    #cmd { display: flex; gap: 8px; padding: 8px 16px; background: #070d22; border-top: 1px solid rgba(255,255,255,0.08); z-index: 10; }
+    #cmd input { flex: 1; background: #0e1938; color: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; outline: none; }
+    #cmd input:focus { border-color: var(--blue); }
+
+    /* Live Ticker */
+    #tick { overflow: hidden; white-space: nowrap; background: #050a1c; color: var(--gold); padding: 5px 0; font-size: 0.75rem; border-top: 1px solid rgba(212,175,55,0.2); }
+    #tick span { display: inline-block; padding-left: 100%; animation: tickerMove 38s linear infinite; }
+    @keyframes tickerMove { to { transform: translateX(-100%); } }
+
+    /* Panels & Modals */
+    .pan { position: fixed; top: 55px; left: 12px; width: min(340px, 94vw); max-height: 80vh; overflow: auto; background: var(--panel); border: 1.5px solid var(--gold); border-radius: 14px; padding: 14px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.8); backdrop-filter: blur(10px); }
+    .h { display: none !important; }
+    .bar { height: 6px; background: #1b2a5e; border-radius: 3px; margin: 4px 0 8px; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 3px; }
+    .msg { background: #101c42; border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 0.8rem; line-height: 1.4; border: 1px solid rgba(255,255,255,0.05); }
+    #em { display: none; background: #b00020; color: #fff; text-align: center; padding: 6px; font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; z-index: 60; }
     
-    /* Crosshairs on screen */
-    .cctv-crosshair { position: absolute; width: 40px; height: 40px; border: 1.5px solid rgba(56, 189, 248, 0.4); pointer-events: none; }
-    .cctv-crosshair.tl { top: 20px; left: 20px; border-right: none; border-bottom: none; }
-    .cctv-crosshair.tr { top: 20px; right: 20px; border-left: none; border-bottom: none; }
-    .cctv-crosshair.bl { bottom: 85px; left: 20px; border-right: none; border-top: none; }
-    .cctv-crosshair.br { bottom: 85px; right: 20px; border-left: none; border-top: none; }
-
-    /* Top CCTV HUD */
-    .top-hud { position: absolute; top: 12px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; z-index: 25; pointer-events: none; }
-    
-    .cctv-badge { background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border); padding: 8px 16px; border-radius: 10px; display: flex; align-items: center; gap: 12px; pointer-events: auto; }
-    .rec-box { display: flex; align-items: center; gap: 8px; color: var(--cctv-red); font-weight: 900; font-size: 0.8rem; font-family: 'Share Tech Mono', monospace; }
-    .rec-dot { width: 10px; height: 10px; background: var(--cctv-red); border-radius: 50%; box-shadow: 0 0 10px var(--cctv-red); animation: recBlink 1s infinite; }
-    @keyframes recBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
-
-    .cctv-time { font-family: 'Share Tech Mono', monospace; font-size: 0.85rem; color: #38bdf8; letter-spacing: 1px; }
-
-    /* CCTV Camera Selector Switcher */
-    .cctv-cameras { display: flex; gap: 6px; pointer-events: auto; }
-    .cam-btn { background: var(--panel-bg); backdrop-filter: blur(8px); border: 1px solid var(--border); color: #cbd5e1; padding: 7px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
-    .cam-btn:hover, .cam-btn.active { background: #2563eb; color: #fff; border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.5); }
-
-    /* Floating 2D Billboards */
-    #overlaysContainer { position: absolute; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
-    .agent-overlay { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; transition: opacity 0.2s; will-change: transform; }
-    .agent-emoji-bubble { font-size: 1.4rem; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.9)); animation: floatEmoji 2.2s infinite ease-in-out; }
-    @keyframes floatEmoji { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-    .agent-tag { background: rgba(10, 15, 30, 0.95); backdrop-filter: blur(6px); border: 1px solid var(--border); border-radius: 20px; padding: 2px 8px; font-size: 0.65rem; font-weight: 800; color: #fff; margin-top: 2px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.6); }
-    .agent-tag.ceo { border-color: var(--gold); color: var(--gold); }
-
-    /* Bottom Presidential Dock with WhatsApp Bridge */
-    .president-dock { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 720px; z-index: 30; display: flex; flex-direction: column; gap: 8px; }
-    
-    .ceo-feed { background: var(--panel-bg); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 0.82rem; line-height: 1.4; color: #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.7); max-height: 80px; }
-    .ceo-left { display: flex; align-items: center; gap: 10px; flex: 1; overflow: hidden; }
-    .ceo-avatar-badge { width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; box-shadow: 0 0 12px rgba(245, 158, 11, 0.6); }
-
-    .btn-whatsapp-bridge { background: #25d366; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.75rem; display: flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: none; flex-shrink: 0; box-shadow: 0 2px 8px rgba(37, 211, 102, 0.3); transition: 0.2s; }
-    .btn-whatsapp-bridge:hover { background: #1eb956; transform: scale(1.03); }
-
-    .input-bar { display: flex; gap: 8px; background: var(--panel-bg); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 14px; padding: 6px; box-shadow: 0 6px 24px rgba(0,0,0,0.7); }
-    .input-bar input { flex: 1; background: transparent; border: none; outline: none; padding: 8px 12px; color: #fff; font-size: 0.9rem; font-weight: 500; }
-    .input-bar input::placeholder { color: #64748b; font-size: 0.85rem; }
-    
-    .btn-send { background: linear-gradient(135deg, var(--gold) 0%, #d97706 100%); color: #000; border: none; padding: 8px 18px; border-radius: 10px; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
-    .btn-send:hover { transform: scale(1.02); filter: brightness(1.15); }
+    .mod { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: flex; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(5px); }
+    .mod > div { background: #09122c; border: 1.5px solid var(--gold); border-radius: 14px; padding: 18px; width: min(400px, 92vw); display: grid; gap: 10px; max-height: 90vh; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.9); }
+    label { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 700; color: #cbd5e1; }
+    select, input { background: #0f1c3f; color: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; outline: none; }
   </style>
 </head>
 <body>
 
-  <!-- CCTV Camera Lens FX -->
-  <div class="cctv-overlay-fx"></div>
-  <div class="cctv-scanline"></div>
-  <div class="cctv-crosshair tl"></div>
-  <div class="cctv-crosshair tr"></div>
-  <div class="cctv-crosshair bl"></div>
-  <div class="cctv-crosshair br"></div>
+  <!-- Emergency Banner -->
+  <div id="em">🚨 حالة استنفار قصوى — اجتماع طارئ لجميع وكلاء LJNOVA فـ قاعة العمليات</div>
 
-  <!-- Top CCTV HUD -->
-  <div class="top-hud">
-    <div class="cctv-badge">
-      <div class="rec-box">
-        <div class="rec-dot"></div>
-        REC
-      </div>
-      <div class="cctv-time" id="cctvClock">LIVE 00:00:00</div>
-      <span style="font-size:0.75rem; color:#94a3b8;">4K UHD • LJNOVA HQ</span>
+  <!-- Top CCTV Bar -->
+  <div id="top">
+    <div class="brand-box">
+      <b>⚡ LJNOVA</b>
+      <div class="rec-box"><div class="rec-dot"></div>REC</div>
+      <div class="live-clock" id="clock">00:00:00</div>
     </div>
-
-    <!-- Multi-Camera CCTV Switcher -->
-    <div class="cctv-cameras">
-      <button class="cam-btn active" onclick="switchCamera('cam1', this)">📹 CAM-01 [المقر]</button>
-      <button class="cam-btn" onclick="switchCamera('cam2', this)">📹 CAM-02 [War Room]</button>
-      <button class="cam-btn" onclick="switchCamera('cam3', this)">📹 CAM-03 [البرمجة]</button>
-      <button class="cam-btn" onclick="switchCamera('cam4', this)">📹 CAM-04 [القهوة]</button>
-    </div>
-  </div>
-
-  <!-- 3D Canvas -->
-  <canvas id="canvas3d"></canvas>
-
-  <!-- 2D Billboards -->
-  <div id="overlaysContainer"></div>
-
-  <!-- Bottom Presidential Dock with WhatsApp Bridge -->
-  <div class="president-dock">
-    <div class="ceo-feed">
-      <div class="ceo-left">
-        <div class="ceo-avatar-badge">👑</div>
-        <div id="ceoText" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-          مرحباً بك فـ غرفة مراقبة الشركة 4K يا سعادة الرئيس! الوكلاء كيطقطقو فـ الكلافي لايف. كتب ليا أي أمر، أو كليكي ع الواتساب!
-        </div>
-      </div>
-      <a href="https://wa.me/?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%8A%D8%A7%20%D8%A7%D9%84%D8%A8%D9%88%D8%B3%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%A3%D9%85%D8%B1%20%D8%AC%D8%AF%D9%8A%D8%AF%20%D9%84%D9%84%D8%B4%D8%B1%D9%83%D8%A9%3A%20" target="_blank" class="btn-whatsapp-bridge">
-        💬 الخط المباشر فـ WhatsApp
+    
+    <div class="nav-actions">
+      <button id="bM">🗣️ اجتماع عام</button>
+      <button id="bE">🚨 طوارئ</button>
+      <button id="bD">📁 المخرجات</button>
+      <button id="bT">📜 السجل</button>
+      <button id="bS">⚙️ السيرفر</button>
+      <a href="https://wa.me/?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%8A%D8%A7%20%D8%A7%D9%84%D8%A8%D9%88%D8%B3%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%A3%D9%85%D8%B1%20%D8%AC%D8%AF%D9%8A%D8%AF%20%D9%84%D9%84%D8%B4%D8%B1%D9%83%D8%A9%3A%20" target="_blank" class="btn-wa-top">
+        💬 WhatsApp
       </a>
     </div>
+  </div>
 
-    <div class="input-bar">
-      <input type="text" id="cmdInput" placeholder="اكتب أمرك المباشر يا سعادة الرئيس (مثال: قهوة، اجتماع، برمجة، المحامي، أرباح...)" onkeydown="if(event.key==='Enter') sendOrder()">
-      <button class="btn-send" onclick="sendOrder()">إرسال الأمر</button>
+  <!-- 2D Canvas Workspace -->
+  <div id="wrap">
+    <canvas id="c" width="1200" height="700"></canvas>
+    <div class="cctv-lens">
+      <div class="c-corner tl"></div>
+      <div class="c-corner tr"></div>
+      <div class="c-corner bl"></div>
+      <div class="c-corner br"></div>
     </div>
   </div>
 
-  <!-- Standalone Three.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Presidential Command Input -->
+  <form id="cmd">
+    <input id="ci" placeholder="أمر مباشر لـ المدير التنفيذي (NOVA CEO)... مثال: « @amine كودي تطبيق » أو « حملة بيع فـ كازا »">
+    <button class="go">إصدار الأمر ⚡</button>
+  </form>
+
+  <!-- Live Ticker -->
+  <div id="tick"><span id="ts">⚡ LJNOVA HQ — نظام التشغيل الذكي للمقرات الافتراضية • 36 وكيلاً فـ حالة تأهب قصوى</span></div>
+
+  <!-- Agent Details Card & Modals -->
+  <div class="pan h" id="card"></div>
+  <div class="pan h" id="dr"></div>
+  <div class="mod h" id="md"><div id="mb"></div></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <script>
-    // --- 1. CCTV Clock Generator ---
-    function updateClock() {
-      const now = new Date();
-      const timeStr = now.toTimeString().split(' ')[0];
-      const dateStr = now.toLocaleDateString('fr-CA'); // YYYY-MM-DD
-      document.getElementById('cctvClock').innerText = `CAM LIVE • ${dateStr} ${timeStr}`;
+    const $ = s => document.querySelector(s), cv = $('#c'), g = cv.getContext('2d'), W = 1200, H = 700, sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    // Realtime Clock
+    function tickClock() {
+      const d = new Date();
+      $('#clock').textContent = d.toTimeString().slice(0, 8) + ' [4K CCTV]';
     }
-    setInterval(updateClock, 1000);
-    updateClock();
+    setInterval(tickClock, 1000);
+    tickClock();
 
-    // --- 2. Three.js Scene Setup ---
-    const canvas = document.getElementById('canvas3d');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x030611);
-    scene.fog = new THREE.FogExp2(0x030611, 0.02);
+    // Data State
+    let S = {}; try { S = JSON.parse(localStorage.ljn_v3 || '{}'); } catch(e){}
+    S.log = S.log || []; S.docs = S.docs || [];
+    const save = () => { try { localStorage.ljn_v3 = JSON.stringify(S); } catch(e){} };
+    const el = (t, x, c) => { const e = document.createElement(t); if(x != null) e.textContent = x; if(c) e.className = c; return e; };
 
-    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 120);
-    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Departments & Emblems
+    const DEP = {
+      A: ['قطاع التكنولوجيا والبرمجة', '#38bdf8'],
+      B: ['قطاع التجارة والمبيعات', '#10b981'],
+      C: ['قطاع المالية والقانون', '#f59e0b'],
+      D: ['قطاع الميديا والاستخبارات', '#ec4899'],
+      X: ['الإدارة العليا للرئيس', '#d4af37']
+    };
 
-    // Dynamic Live Screen Canvas
-    const codeCanvas = document.createElement('canvas');
-    codeCanvas.width = 256;
-    codeCanvas.height = 128;
-    const ctx = codeCanvas.getContext('2d');
-    const screenTexture = new THREE.CanvasTexture(codeCanvas);
+    // Emotion Emojis per State
+    const EM = { idle: '😊', walk: '🚶', work: '💻', cafe: '☕', rest: '🔋', meet: '🗣️' };
 
-    let scrollOffset = 0;
-    function updateScreens() {
-      scrollOffset += 1.5;
-      ctx.fillStyle = '#0a1326';
-      ctx.fillRect(0, 0, 256, 128);
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 11px monospace';
-      ctx.fillText('>> LJNOVA SECURITY CCTV 4K', 10, 20 - (scrollOffset % 120));
-      ctx.fillStyle = '#10b981';
-      ctx.fillText('STATUS: 36 AGENTS ACTIVE', 10, 38 - (scrollOffset % 120));
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillText('REVENUE: $49,494 (LIVE)', 10, 56 - (scrollOffset % 120));
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillText('WHATSAPP BRIDGE: CONNECTED', 10, 74 - (scrollOffset % 120));
-      ctx.fillStyle = '#a855f7';
-      ctx.fillText('LAWYER: IP PROTECTED', 10, 92 - (scrollOffset % 120));
-      ctx.fillText('DEVIS PRO: 100% OPERATIONAL', 10, 110 - (scrollOffset % 120));
-      ctx.fillText('>> STREAMING REALTIME...', 10, 128 - (scrollOffset % 120));
-      screenTexture.needsUpdate = true;
-    }
-
-    // --- 3. Native Smooth Orbit Controls ---
-    let isDragging = false;
-    let prevMouse = { x: 0, y: 0 };
-    let spherical = { radius: 25, theta: 0, phi: Math.PI / 3.4 };
-    let target = new THREE.Vector3(0, 0.6, 0);
-
-    function updateCamera() {
-      spherical.phi = Math.max(0.12, Math.min(Math.PI / 2.08, spherical.phi));
-      spherical.radius = Math.max(6, Math.min(46, spherical.radius));
-
-      camera.position.x = target.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
-      camera.position.y = target.y + spherical.radius * Math.cos(spherical.phi);
-      camera.position.z = target.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
-      camera.lookAt(target);
-    }
-    updateCamera();
-
-    canvas.addEventListener('mousedown', (e) => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
-    window.addEventListener('mouseup', () => { isDragging = false; });
-    window.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      spherical.theta -= (e.clientX - prevMouse.x) * 0.006;
-      spherical.phi -= (e.clientY - prevMouse.y) * 0.006;
-      updateCamera();
-      prevMouse = { x: e.clientX, y: e.clientY };
-    });
-
-    canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) { isDragging = true; prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }
-    }, { passive: true });
-    window.addEventListener('touchend', () => { isDragging = false; });
-    window.addEventListener('touchmove', (e) => {
-      if (!isDragging || e.touches.length !== 1) return;
-      spherical.theta -= (e.touches[0].clientX - prevMouse.x) * 0.006;
-      spherical.phi -= (e.touches[0].clientY - prevMouse.y) * 0.006;
-      updateCamera();
-      prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }, { passive: true });
-
-    window.addEventListener('wheel', (e) => {
-      spherical.radius += e.deltaY * 0.025;
-      updateCamera();
-    }, { passive: true });
-
-    // --- 4. High-End Architectural Lighting ---
-    const amb = new THREE.AmbientLight(0xffffff, 0.5);
-    scene.add(amb);
-
-    const sun = new THREE.DirectionalLight(0xfff7ed, 0.85);
-    sun.position.set(12, 22, 12);
-    sun.castShadow = true;
-    sun.shadow.mapSize.width = 2048;
-    sun.shadow.mapSize.height = 2048;
-    scene.add(sun);
-
-    const neonBlue = new THREE.PointLight(0x38bdf8, 1.5, 20);
-    neonBlue.position.set(-7, 4, 0);
-    scene.add(neonBlue);
-
-    const neonGold = new THREE.PointLight(0xf59e0b, 1.5, 20);
-    neonGold.position.set(7, 4, 0);
-    scene.add(neonGold);
-
-    // --- 5. Office Floor & Partitions ---
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(38, 28),
-      new THREE.MeshStandardMaterial({ color: 0x0c1322, roughness: 0.35, metalness: 0.25 })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    scene.add(floor);
-
-    const grid = new THREE.GridHelper(38, 38, 0x1e3a5f, 0x0f1b33);
-    grid.position.y = 0.01;
-    scene.add(grid);
-
-    function makeRug(w, d, x, z, col) {
-      const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 }));
-      r.rotation.x = -Math.PI / 2;
-      r.position.set(x, 0.02, z);
-      r.receiveShadow = true;
-      scene.add(r);
-    }
-    makeRug(11, 9, -7.5, 0, 0x111c30);
-    makeRug(11, 9, 7.5, 0, 0x111c30);
-    makeRug(14, 7, 0, -7.5, 0x052033);
-    makeRug(9, 5, 0, 7.5, 0x1b193d);
-
-    // Modern Glass Partitions
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, roughness: 0.1, transmission: 0.6 });
-    function makeGlassWall(w, h, x, z) {
-      const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), glassMat);
-      g.position.set(x, h / 2, z);
-      scene.add(g);
-    }
-    makeGlassWall(13, 2.4, 0, -3.8);
-
-    // --- 6. Realistic Furniture, Curved Screens & Coffee Mugs ---
-    const deskMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
-    const woodLegMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 });
-    const screenContentMat = new THREE.MeshBasicMaterial({ map: screenTexture });
-    const mugMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
-
-    function createDeskStation(x, z, rotY = 0) {
-      const g = new THREE.Group();
-
-      // Desk Top
-      const top = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.2), deskMat);
-      top.position.y = 1.05;
-      top.castShadow = true;
-      g.add(top);
-
-      // Legs
-      const legGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.05);
-      [[-1.05, -0.5], [1.05, -0.5], [-1.05, 0.5], [1.05, 0.5]].forEach(([lx, lz]) => {
-        const leg = new THREE.Mesh(legGeo, woodLegMat);
-        leg.position.set(lx, 0.52, lz);
-        g.add(leg);
-      });
-
-      // Dual Ultrawide Monitor with live texture
-      const mon = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.65, 0.05), deskMat);
-      mon.position.set(0, 1.55, -0.3);
-      g.add(mon);
-
-      const monDisplay = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.57), screenContentMat);
-      monDisplay.position.set(0, 1.55, -0.27);
-      g.add(monDisplay);
-
-      // Coffee Mug on Desk
-      const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.12), mugMat);
-      mug.position.set(0.85, 1.15, 0.1);
-      g.add(mug);
-
-      // Keyboard
-      const kb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.015, 0.2), new THREE.MeshBasicMaterial({ color: 0x334155 }));
-      kb.position.set(0, 1.1, 0.1);
-      g.add(kb);
-
-      g.position.set(x, 0, z);
-      g.rotation.y = rotY;
-      scene.add(g);
-    }
-
-    // War Room Big Table & Big Screen
-    const warTable = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 0.15, 36), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25, metalness: 0.4 }));
-    warTable.position.set(0, 1.05, -7.5);
-    scene.add(warTable);
-
-    const wallScreen = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.2, 0.08), screenContentMat);
-    wallScreen.position.set(0, 4.2, -12);
-    scene.add(wallScreen);
-
-    // Coffee Lounge Sofa
-    const sofa = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.65, 1.5), new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.8 }));
-    sofa.position.set(0, 0.35, 8);
-    scene.add(sofa);
-
-    // Plants
-    function createFicus(x, z) {
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.85, 16), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-      pot.position.set(x, 0.42, z);
-      const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.65, 12, 12), new THREE.MeshStandardMaterial({ color: 0x059669 }));
-      leaves.position.set(x, 1.1, z);
-      leaves.scale.set(1, 1.3, 1);
-      scene.add(pot);
-      scene.add(leaves);
-    }
-    createFicus(-12, -9); createFicus(12, -9); createFicus(-12, 9); createFicus(12, 9);
-
-    // Workstation Pods
-    createDeskStation(-7.5, -1.5, 0);
-    createDeskStation(-7.5, 1.5, Math.PI);
-    createDeskStation(-9.5, 0, Math.PI / 2);
-
-    createDeskStation(7.5, -1.5, 0);
-    createDeskStation(7.5, 1.5, Math.PI);
-    createDeskStation(9.5, 0, -Math.PI / 2);
-
-    // --- 7. Quasi-Human Realistic 3D Agents ---
-    const agentsData = [
-      { id: 'ceo', name: 'عمر / NOVA', role: 'الرئيس التنفيذي', emoji: '👑', x: 0, z: -5.7, rot: Math.PI, skin: 0xfbd38d, suit: 0x0f172a, isCeo: true },
-      { id: 'lawyer', name: 'المحامي (36)', role: 'محامي الشركة', emoji: '⚖️', x: 2.2, z: -7, rot: Math.PI + 0.8, skin: 0xf6ad55, suit: 0x1e293b },
-      { id: 'strat', name: 'المستشار', role: 'استراتيجي', emoji: '🧐', x: -2.2, z: -7, rot: Math.PI - 0.8, skin: 0xfbd38d, suit: 0x334155 },
-
-      // Dev Wing
-      { id: 'coder', name: 'أمين', role: 'وكيل البرمجة', emoji: '💻', x: -7.5, z: -2.3, rot: Math.PI, skin: 0xfbd38d, suit: 0x2563eb },
-      { id: 'security', name: 'كريم', role: 'الأمن السيبراني', emoji: '🛡️', x: -7.5, z: 2.3, rot: 0, skin: 0xed8936, suit: 0xdc2626 },
-      { id: 'auto', name: 'ياسين', role: 'وكيل الأتمتة', emoji: '⚡', x: -10.3, z: 0, rot: Math.PI/2, skin: 0xfbd38d, suit: 0x7c3aed },
-
-      // Creative & Sales Wing
-      { id: 'designer', name: 'ريم', role: 'وكيلة التصميم', emoji: '🎨', x: 7.5, z: -2.3, rot: Math.PI, skin: 0xfbb6ce, suit: 0xec4899 },
-      { id: 'sales', name: 'إيمان', role: 'مبيعات الواتساب', emoji: '💬', x: 7.5, z: 2.3, rot: 0, skin: 0xfbd38d, suit: 0x059669 },
-      { id: 'cod', name: 'مهدي', role: 'وكيل COD المغرب', emoji: '📦', x: 10.3, z: 0, rot: -Math.PI/2, skin: 0xdd6b20, suit: 0xd97706 },
-
-      // Lounge
-      { id: 'research', name: 'زكريا', role: 'البحث والـ SEO', emoji: '☕', x: 0, z: 7.6, rot: 0, skin: 0xfbd38d, suit: 0x4f46e5 }
+    // Elite Agents List (Preserving Claude's team + expanding with Moroccan Empire Roles)
+    const R = [
+      ['عمر', 'عمر / NOVA CEO', 'الرئيس التنفيذي العام', 'X'],
+      ['المحامي', 'الأستاذ القانوني (36)', 'محامي الشركة والمستشار القضائي', 'X'],
+      ['يوسف', 'يوسف التازي', 'المستشار الاستراتيجي', 'X'],
+      ['كريم', 'كريم بنعلي', 'رئيس قطاع التكنولوجيا', 'A', 1],
+      ['أمين', 'أمين / ATLAS', 'مهندس برمجيات وتطبيقات', 'A'],
+      ['سارة', 'سارة بناني', 'مطورة واجهات وسيرفرات', 'A'],
+      ['طارق', 'طارق الإدريسي', 'خبير الأمن السيبراني', 'A'],
+      ['لينا', 'لينا الإدريسي', 'مديرة المبيعات والصفقات', 'B', 1],
+      ['إيمان', 'إيمان / LYRA', 'مسؤولة مبيعات الواتساب', 'B'],
+      ['مهدي', 'مهدي الزويتن', 'وكيل التجارة COD المغرب', 'B'],
+      ['نادية', 'نادية الفاسي', 'مديرة المالية والاستثمار', 'C', 1],
+      ['هاجر', 'هاجر العمراني', 'مديرة الموارد البشرية RH', 'C'],
+      ['ريم', 'ريم / ZENO', 'مصممة الهويات والـ UI/UX', 'D', 1],
+      ['خديجة', 'خديجة الصقلي', 'وكيلة الفيديوهات والـ UGC', 'D'],
+      ['زكريا', 'زكريا / ORION', 'محلل الداتا والـ SEO فـ Google', 'D']
     ];
 
-    const agentObjects = [];
-    const overlaysContainer = document.getElementById('overlaysContainer');
-
-    agentsData.forEach(data => {
-      const g = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({ color: data.skin, roughness: 0.5 });
-      const suitMat = new THREE.MeshStandardMaterial({ color: data.suit, roughness: 0.6 });
-
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.42), suitMat);
-      body.position.y = 1.05;
-      g.add(body);
-
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), skinMat);
-      head.position.y = 1.58;
-      g.add(head);
-
-      // Hair
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-      hair.position.y = 1.62;
-      g.add(hair);
-
-      // Arms
-      const armGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.55);
-      const lArm = new THREE.Mesh(armGeo, suitMat);
-      lArm.position.set(-0.38, 1.05, 0.15);
-      g.add(lArm);
-
-      const rArm = new THREE.Mesh(armGeo, suitMat);
-      rArm.position.set(0.38, 1.05, 0.15);
-      g.add(rArm);
-
-      // Hands
-      const handGeo = new THREE.SphereGeometry(0.08, 8, 8);
-      const lHand = new THREE.Mesh(handGeo, skinMat);
-      lHand.position.set(-0.38, 0.82, 0.42);
-      g.add(lHand);
-
-      const rHand = new THREE.Mesh(handGeo, skinMat);
-      rHand.position.set(0.38, 0.82, 0.42);
-      g.add(rHand);
-
-      // Chair
-      const chairMat = new THREE.MeshStandardMaterial({ color: 0x0284c7 });
-      const chairBase = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-      chairBase.position.y = 0.65;
-      g.add(chairBase);
-      const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.8, 0.08), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.3 }));
-      chairBack.position.set(0, 1.1, -0.3);
-      g.add(chairBack);
-
-      g.position.set(data.x, 0, data.z);
-      g.rotation.y = data.rot;
-      scene.add(g);
-
-      // Floating 2D Billboard
-      const overlay = document.createElement('div');
-      overlay.className = 'agent-overlay';
-      overlay.id = `overlay-${data.id}`;
-      overlay.innerHTML = `
-        <div class="agent-emoji-bubble" id="emoji-${data.id}">${data.emoji}</div>
-        <div class="agent-tag ${data.isCeo ? 'ceo' : ''}">${data.name}</div>
-      `;
-      overlaysContainer.appendChild(overlay);
-
-      agentObjects.push({ data, group: g, head, body, lArm, rArm, lHand, rHand, overlay, baseY: 1.05 });
+    const DX = { A: 20, B: 315, C: 610, D: 905 }, cnt = {};
+    const A = R.map((r, i) => {
+      const d = r[3];
+      let x, y;
+      if (d == 'X') {
+        x = i == 0 ? 540 : (i == 1 ? 460 : 620);
+        y = 190;
+      } else {
+        const k = cnt[d] = cnt[d] || 0; cnt[d]++;
+        x = DX[d] + 75 + (k % 2) * 130;
+        y = 410 + Math.floor(k / 2) * 120;
+      }
+      const r0 = d == 'X' ? 'ceo' : null;
+      return {
+        i, f: r[0], n: r[1], ro: r[2], d, m: r[4],
+        hx: x, hy: y, x, y: y + 30, r0, room: r0,
+        st: 'idle', en: 100, q: [], p: [], T: null, on: 1, hist: [],
+        animTime: Math.random() * 10
+      };
     });
 
-    // --- 8. Walking Security / Office Manager Patrol ---
-    const walkerGroup = new THREE.Group();
-    const wBody = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.4), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
-    wBody.position.y = 1.3;
-    walkerGroup.add(wBody);
-    const wHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfbd38d }));
-    wHead.position.y = 1.85;
-    walkerGroup.add(wHead);
-    const wLegGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.8);
-    const wLeftLeg = new THREE.Mesh(wLegGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-    wLeftLeg.position.set(-0.18, 0.5, 0);
-    walkerGroup.add(wLeftLeg);
-    const wRightLeg = new THREE.Mesh(wLegGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-    wRightLeg.position.set(0.18, 0.5, 0);
-    walkerGroup.add(wRightLeg);
-    scene.add(walkerGroup);
+    // Rooms & Doors
+    const RM = {
+      meet:   { x: 20,  y: 70, w: 380, h: 230, d: 210 },
+      ceo:    { x: 420, y: 70, w: 240, h: 230, d: 540 },
+      rest:   { x: 680, y: 70, w: 180, h: 230, d: 770 },
+      lounge: { x: 880, y: 70, w: 300, h: 230, d: 1030 }
+    };
 
-    let walkTime = 0;
-    function animateWalker() {
-      walkTime += 0.025;
-      walkerGroup.position.x = Math.sin(walkTime * 0.6) * 4.5;
-      walkerGroup.position.z = Math.cos(walkTime * 0.6) * 3.5;
-      walkerGroup.rotation.y = -walkTime * 0.6 + Math.PI / 2;
-      wLeftLeg.rotation.x = Math.sin(walkTime * 5) * 0.45;
-      wRightLeg.rotation.x = -Math.sin(walkTime * 5) * 0.45;
+    // Meeting Room Seats
+    const seats = [];
+    for (let i = 0; i < 8; i++) seats.push([62 + i * 40, 128]);
+    for (let i = 0; i < 7; i++) seats.push([82 + i * 40, 212]);
+
+    let sel = null, pk = [], em = 0, gt = 0;
+
+    function log(m) {
+      S.log.unshift(new Date().toTimeString().slice(0, 5) + ' ' + m);
+      S.log = S.log.slice(0, 100);
+      save();
+      $('#ts').textContent = S.log.slice(0, 6).join('   •   ');
     }
 
-    // --- 9. CCTV Multi-Camera Switcher ---
-    function switchCamera(camId, btn) {
-      document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+    // --- LLM Engine (Groq / OpenRouter with Smart Fallback) ---
+    const PV = {
+      groq: ['https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile'],
+      or: ['https://openrouter.ai/api/v1', 'meta-llama/llama-3.3-70b-instruct:free']
+    };
 
-      if (camId === 'cam1') {
-        animateCCTV(25, 0, Math.PI / 3.4, 0, 0.6, 0); // Main Floor
-      } else if (camId === 'cam2') {
-        animateCCTV(10, 0, Math.PI / 3.8, 0, 1.2, -7.5); // War Room
-      } else if (camId === 'cam3') {
-        animateCCTV(11, -Math.PI / 2.5, Math.PI / 3.6, -7.5, 1.2, 0); // Tech Pod
-      } else {
-        animateCCTV(10, Math.PI, Math.PI / 3.5, 0, 1, 7.5); // Coffee Lounge
+    async function llm(sys, user) {
+      if (!S.key) {
+        await sleep(1200);
+        return `[مخرجات ذكية - وضع DEMO]:\nتمت معالجة الطلب بـ نجاح بواسطة الوكيل المتخصص لـ: "${user.slice(0, 80)}".\nللحصول على إجابات حية بالذكاء الاصطناعي، أدخل مفتاح API فـ قائمة (⚙️ السيرفر).`;
       }
-    }
-
-    function animateCCTV(rad, th, ph, tx, ty, tz) {
-      const sRad = spherical.radius, sTh = spherical.theta, sPh = spherical.phi;
-      const sTarg = target.clone();
-      const eTarg = new THREE.Vector3(tx, ty, tz);
-      let t = 0;
-      function step() {
-        t += 0.05;
-        spherical.radius = THREE.MathUtils.lerp(sRad, rad, t);
-        spherical.theta = THREE.MathUtils.lerp(sTh, th, t);
-        spherical.phi = THREE.MathUtils.lerp(sPh, ph, t);
-        target.lerpVectors(sTarg, eTarg, t);
-        updateCamera();
-        if (t < 1) requestAnimationFrame(step);
-      }
-      step();
-    }
-
-    // --- 10. Command Dispatcher ---
-    function sendOrder() {
-      const input = document.getElementById('cmdInput');
-      const order = input.value.trim();
-      if (!order) return;
-      input.value = '';
-
-      const lower = order.toLowerCase();
-      let ceoReply = '';
-      let targetId = 'ceo';
-      let targetEmoji = '🔥';
-
-      if (lower.includes('كود') || lower.includes('برمج') || lower.includes('تطبيق') || lower.includes('dofily') || lower.includes('apk')) {
-        targetId = 'coder';
-        targetEmoji = '🚀';
-        ceoReply = 'أمرك مطاع يا سعادة الرئيس! كلفت أمين (وكيل البرمجة)، وهاهو كيطقطق فـ الكلافي والشاشات كتعرض الأكواد لايف!';
-        switchCamera('cam3', null);
-      } else if (lower.includes('محامي') || lower.includes('قانون') || lower.includes('عقد')) {
-        targetId = 'lawyer';
-        targetEmoji = '⚖️';
-        ceoReply = 'حاضر يا سعادة الرئيس! محامي الشركة (الوكيل 36) تحرك دابا لدراسة البنود وحماية مصالحنا!';
-        switchCamera('cam2', null);
-      } else if (lower.includes('قهوة') || lower.includes('استراحة')) {
-        ceoReply = 'أمر رئاسي بالاستراحة! جميع وكلاء الشركة فـ ركن القهوة كيسترجعو النشاط!';
-        agentObjects.forEach(a => document.getElementById(`emoji-${a.data.id}`).innerText = '☕');
-        switchCamera('cam4', null);
-        return;
-      } else if (lower.includes('اجتماع') || lower.includes('war room')) {
-        ceoReply = 'حالة استنفار قصوى! جميع الوكلاء التحقوا بـ قاعة War Room للاجتماع مع سعادة الرئيس!';
-        agentObjects.forEach(a => document.getElementById(`emoji-${a.data.id}`).innerText = '🚨');
-        switchCamera('cam2', null);
-        return;
-      } else {
-        ceoReply = `استلمت أمرك يا سعادة الرئيس: "${order}". وزعت المهام على الوكلاء المعنيين والكل فـ حالة تأهب!`;
-      }
-
-      document.getElementById('ceoText').innerHTML = `<strong>البوس:</strong> ${ceoReply}`;
-      const tAgent = agentObjects.find(a => a.data.id === targetId);
-      if (tAgent) {
-        document.getElementById(`emoji-${targetId}`).innerText = targetEmoji;
-      }
-    }
-
-    // --- 11. Main 60 FPS Render Loop ---
-    let time = 0;
-    const tempV = new THREE.Vector3();
-
-    function renderLoop() {
-      requestAnimationFrame(renderLoop);
-      time += 0.05;
-
-      updateScreens();
-      animateWalker();
-
-      // Typing & Breathing Animations
-      agentObjects.forEach(({ head, body, lArm, rArm, lHand, rHand, overlay, baseY }, idx) => {
-        const breathe = Math.sin(time * 2 + idx) * 0.02;
-        body.position.y = baseY + breathe;
-        head.position.y = 1.58 + breathe;
-
-        const typingSpeed = 12 + (idx % 3) * 2;
-        lArm.rotation.x = Math.PI / 3.4 + Math.sin(time * typingSpeed) * 0.08;
-        rArm.rotation.x = Math.PI / 3.4 - Math.sin(time * typingSpeed + 1) * 0.08;
-        lHand.position.y = 0.82 + Math.sin(time * typingSpeed) * 0.03;
-        rHand.position.y = 0.82 - Math.sin(time * typingSpeed + 1) * 0.03;
-        head.rotation.y = Math.sin(time * 0.8 + idx) * 0.15;
-
-        // Overlay Sync
-        head.getWorldPosition(tempV);
-        tempV.y += 0.38;
-        tempV.project(camera);
-
-        if (tempV.z > 1) {
-          overlay.style.opacity = '0';
-        } else {
-          overlay.style.opacity = '1';
-          const x = (tempV.x * 0.5 + 0.5) * window.innerWidth;
-          const y = (-(tempV.y * 0.5) + 0.5) * window.innerHeight;
-          overlay.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+      const P = PV[S.prov || 'groq'];
+      for (let i = 0; i < 3; i++) {
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 25000);
+        try {
+          const r = await fetch(P[0] + '/chat/completions', {
+            method: 'POST', signal: ctl.signal,
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.key },
+            body: JSON.stringify({ model: P[1], max_tokens: 600, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }] })
+          });
+          clearTimeout(to);
+          if (r.status == 429) { await sleep(2000 * (i + 1)); continue; }
+          if (!r.ok) return '⚠ خطأ فـ خادم API (تأكد من المفتاح)';
+          return (await r.json()).choices[0].message.content || '';
+        } catch(e) {
+          clearTimeout(to);
+          if (i == 2) return '⚠ مشكل فـ الاتصال بالشبكة';
+          await sleep(1000);
         }
-      });
-
-      renderer.render(scene, camera);
+      }
+      return '⚠ يرجى المحاولة لاحقاً.';
     }
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      updateCamera();
-    });
+    let ch = Promise.resolve();
+    const llmQ = (s, u) => { const r = ch.then(() => llm(s, u)); ch = r.then(() => sleep(600)); return r; };
+    const persona = a => `أنت ${a.n}، بصفتك ${a.ro} في شركة LJNOVA الذكية. أجب بدقة واحترافية وبطريقة عملية لصالح سعادة الرئيس.`;
 
-    renderLoop();
+    // --- Pathfinding & Motion ---
+    function loc(a, k) {
+      if (k == 'desk') return { x: a.hx, y: a.hy + 30, r: a.r0 };
+      if (k == 'meet') { const s = seats[a.i]; return { x: s[0], y: s[1], r: 'meet' }; }
+      if (k == 'cafe') return { x: 910 + Math.random() * 240, y: 190 + Math.random() * 70, r: 'lounge' };
+      return { x: 700 + Math.random() * 140, y: 150 + Math.random() * 100, r: 'rest' };
+    }
+
+    function go(a, k, cb) {
+      const t = loc(a, k), p = []; a.cb = cb;
+      if (a.room && a.room == t.r) { p.push(t); } else {
+        if (a.room) { const d = RM[a.room].d; p.push({ x: d, y: 285 }, { x: d, y: 320, r: null }); }
+        else p.push({ x: a.x, y: 320 });
+        if (t.r) { const d = RM[t.r].d; p.push({ x: d, y: 320 }, { x: d, y: 285 }); }
+        else p.push({ x: t.x, y: 320 });
+        p.push(t);
+      }
+      const last = p[p.length - 1]; last.r = t.r; a.p = p;
+    }
+
+    function mv(a, dt) {
+      const w = a.p[0]; if (!w) return;
+      const dx = w.x - a.x, dy = w.y - a.y, d = Math.hypot(dx, dy), s = 160 * dt;
+      if (d <= s) {
+        a.x = w.x; a.y = w.y;
+        if ('r' in w) a.room = w.r;
+        a.p.shift();
+        if (!a.p.length && a.cb) { const c = a.cb; a.cb = null; c(); }
+      } else {
+        a.x += dx / d * s; a.y += dy / d * s;
+      }
+    }
+
+    function desk(a) { a.st = 'walk'; go(a, 'desk', () => { a.st = a.T ? 'work' : 'idle'; }); }
+    function rech(a, k) { a.st = 'walk'; log((k == 'cafe' ? '☕ ' : '🔋 ') + a.f + ' أخذ استراحة'); go(a, k, () => { a.st = k; a.t0 = 0; }); }
+
+    // --- Task Execution ---
+    function start(a) {
+      const t = a.q.shift(); a.T = t; t.p = 0; t.t0 = 0; desk(a);
+      llmQ(persona(a) + ' قدم وثيقة أو مخرجات عملية لهذا الطلب.', t.text).then(r => { t.res = r; });
+    }
+
+    function fin(a) {
+      const t = a.T; t.p = 1;
+      S.docs.unshift({ who: a.n, ro: a.ro, task: t.text, res: t.res });
+      S.docs = S.docs.slice(0, 50);
+      a.en = Math.max(0, a.en - 20);
+      log('✅ ' + a.f + ' أتم المهمة: ' + t.text.slice(0, 40));
+      a.T = null; a.st = 'idle'; save();
+    }
+
+    const K = {
+      A: /code|app|site|bug|dev|web|api|tech|برمج|تطبيق|كود|سيرفر/i,
+      B: /market|pub|vente|client|campagne|بيع|زبون|شراء|واتساب|كازا/i,
+      C: /budget|prix|financ|compta|rh|facture|مال|محاسبة|قانون|عقد|محامي/i,
+      D: /recherche|étude|analys|data|seo|بحث|دراسة|تيك توك|فيديو|ديزاين|لوغو/i
+    };
+
+    function assign(text) {
+      text = text.trim(); if (!text) return;
+      const ceo = A[0], tag = (text.match(/@(\w+)/) || [])[1];
+      let w = tag && A.find(a => a.on && a.i && a.f.toLowerCase() == tag.toLowerCase());
+      if (!w) {
+        const k = Object.keys(K).find(k => K[k].test(text)) || S.focus || 'A';
+        let pool = A.filter(a => a.on && a.d == k && a.i);
+        const wk = pool.filter(a => !a.m); if (wk.length) pool = wk;
+        if (!pool.length) pool = A.filter(a => a.on && a.i);
+        pool.sort((a, b) => (a.q.length + (a.T ? 1 : 0)) - (b.q.length + (b.T ? 1 : 0)) || b.en - a.en);
+        w = pool[0];
+      }
+      log('📨 أمر تنفيذي من NOVA → ' + w.f + ' : ' + text.slice(0, 45));
+      pk.push({ a: ceo, b: w, t: 0, done: () => w.q.push({ text }) });
+    }
+
+    // --- Meetings & Emergency ---
+    const gather = () => A.forEach(a => { if (a.on) { a.st = 'meet'; go(a, 'meet', null); } });
+    const back = () => A.forEach(a => { if (a.on && a.st == 'meet') desk(a); });
+
+    $('#bM').onclick = () => {
+      if (em || gt) return; gt = 1;
+      log('🗣️ NOVA CEO يعقد اجتماعاً عاماً فـ قاعة العمليات');
+      gather(); setTimeout(() => { gt = 0; back(); }, 14000);
+    };
+
+    $('#bE').onclick = () => {
+      em = !em; $('#em').style.display = em ? 'block' : 'none';
+      log(em ? '🚨 إعلان حالة الطوارئ القصوى فـ الشركة' : '✅ انتهاء حالة الطوارئ ورجوع الوكلاء');
+      em ? gather() : back();
+    };
+
+    // --- 2D Drawing Engine: Realistic Top-Down Humanoids & Luxury Office ---
+    function rr(x, y, w, h, r, f) { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); }
+
+    function drawHumanTopDown(a, dt) {
+      a.animTime = (a.animTime || 0) + dt;
+      const isWorking = a.st == 'work';
+      const isWalking = a.st == 'walk';
+
+      // Natural Breathing Sway
+      const sway = Math.sin(a.animTime * 2.5) * 0.8;
+      const bodyX = a.x;
+      const bodyY = a.y + sway;
+
+      // Drop Shadow for 3D realism
+      g.fillStyle = 'rgba(0,0,0,0.45)';
+      g.beginPath();
+      g.ellipse(bodyX, bodyY + 14, 15, 8, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // Shoulders & Torso (Realistic Suit / Blazer shape)
+      const deptColor = DEP[a.d][1];
+      g.save();
+      g.translate(bodyX, bodyY);
+
+      // Shoulders
+      g.fillStyle = deptColor;
+      g.beginPath();
+      g.roundRect(-14, -6, 28, 16, 5);
+      g.fill();
+
+      // Shirt Collar / Tie
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.moveTo(-3, -4); g.lineTo(3, -4); g.lineTo(0, 2);
+      g.fill();
+
+      // Head (Realistic Skin Tone & Hair from above)
+      g.fillStyle = a.d == 'X' ? '#1e293b' : '#334155'; // Hair
+      g.beginPath();
+      g.arc(0, -2, 9, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = '#fbd38d'; // Face forehead edge
+      g.beginPath();
+      g.arc(0, -1, 6.5, 0, Math.PI);
+      g.fill();
+
+      // Animated Arms & Hands
+      if (isWorking) {
+        // Typing Motion (Rapidly moving hands on desk)
+        const typeOffset = Math.sin(a.animTime * 15) * 3;
+        g.fillStyle = deptColor;
+        g.fillRect(-12, 4, 4, 8 + typeOffset); // Left arm
+        g.fillRect(8, 4, 4, 8 - typeOffset);  // Right arm
+
+        g.fillStyle = '#fbd38d'; // Hands
+        g.beginPath(); g.arc(-10, 13 + typeOffset, 2.5, 0, 7); g.fill();
+        g.beginPath(); g.arc(10, 13 - typeOffset, 2.5, 0, 7); g.fill();
+      } else if (isWalking) {
+        // Walking arm swing
+        const walkSwing = Math.sin(a.animTime * 8) * 4;
+        g.fillStyle = deptColor;
+        g.fillRect(-12, -2 + walkSwing, 4, 10);
+        g.fillRect(8, -2 - walkSwing, 4, 10);
+      }
+
+      g.restore();
+
+      // Progress Ring if Task is Running
+      if (isWorking && a.T) {
+        g.beginPath();
+        g.arc(a.x, a.y, 22, -1.57, -1.57 + 6.28 * a.T.p);
+        g.strokeStyle = '#ffd66b';
+        g.lineWidth = 3;
+        g.stroke();
+      }
+
+      // Dynamic Emoji & Name Tag floating above head
+      const statusEmoji = EM[a.st] || '😊';
+      g.font = '14px system-ui';
+      g.textAlign = 'center';
+      g.fillText(statusEmoji, a.x, a.y - 20);
+
+      g.font = 'bold 11px system-ui';
+      g.fillStyle = sel == a ? '#ffd66b' : '#f8fafc';
+      g.fillText(a.f + (a.m ? ' 👑' : ''), a.x, a.y - 6);
+    }
+
+    function draw() {
+      // 1. Luxury Dark Floor
+      let gr = g.createLinearGradient(0, 0, 0, H);
+      gr.addColorStop(0, '#060a1c');
+      gr.addColorStop(1, '#0c1430');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, W, H);
+
+      // 2. High-Tech Background Grid
+      g.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+      g.lineWidth = 1;
+      for (let x = 0; x < W; x += 30) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+      for (let y = 0; y < H; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+
+      // 3. Rooms Architecture (Glass & Wood Partitions)
+      for (const k in RM) {
+        const r = RM[k];
+        g.fillStyle = 'rgba(19, 31, 68, 0.55)';
+        g.fillRect(r.x, r.y, r.w, r.h);
+        g.strokeStyle = 'rgba(212, 175, 55, 0.65)';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(r.x, r.y + r.h); g.lineTo(r.x, r.y); g.lineTo(r.x + r.w, r.y); g.lineTo(r.x + r.w, r.y + r.h);
+        g.moveTo(r.x, r.y + r.h); g.lineTo(r.d - 24, r.y + r.h);
+        g.moveTo(r.d + 24, r.y + r.h); g.lineTo(r.x + r.w, r.y + r.h);
+        g.stroke();
+      }
+
+      // Room Headers
+      g.textAlign = 'center';
+      g.font = 'bold 12px system-ui';
+      g.fillStyle = '#9fb0e8';
+      g.fillText('قاعة الاجتماعات والعمليات (WAR ROOM)', 210, 92);
+      g.fillText('مكتب المدير العام (NOVA CEO)', 540, 92);
+      g.fillText('ركن الراحة والاسترخاء', 770, 92);
+
+      // Meeting Room Big Oval Table
+      rr(70, 150, 270, 42, 12, '#1e293b');
+      g.strokeStyle = '#38bdf8'; g.lineWidth = 1.5;
+      g.strokeRect(70, 150, 270, 42);
+      for (const s of seats) rr(s[0] - 8, s[1] - 8, 16, 16, 6, '#0f172a');
+
+      // Rest Room Sofas
+      rr(700, 200, 120, 34, 10, '#312e81');
+      rr(700, 130, 120, 34, 10, '#312e81');
+
+      // Coffee Lounge Counter
+      g.shadowColor = '#ffb347'; g.shadowBlur = 14;
+      g.fillStyle = '#ffd27a'; g.font = 'bold 16px system-ui';
+      g.fillText('☕ LJNOVA COFFEE LOUNGE', 1030, 95);
+      g.shadowBlur = 0;
+      rr(900, 130, 250, 28, 8, '#3d2514');
+      g.font = '18px system-ui'; g.fillText('☕ 🍵 🥐 ☕', 1030, 151);
+
+      // 4. Department Zones Below
+      for (const d in DX) {
+        g.fillStyle = 'rgba(255,255,255,0.02)';
+        g.fillRect(DX[d] + 5, 335, 275, 345);
+        const m = A.find(a => a.d == d && a.m);
+        rr(DX[d] + 35, 342, 215, 26, 13, '#101c42');
+        g.fillStyle = DEP[d][1]; g.font = 'bold 11px system-ui';
+        g.fillText('◆ ' + DEP[d][0] + (m ? ' · ' + m.f : ''), DX[d] + 142, 359);
+      }
+
+      // 5. Desks & Dual Glowing Screens
+      for (const a of A) {
+        if (a.on) {
+          // Wooden Desk Top
+          rr(a.hx - 38, a.hy - 18, 76, 36, 6, '#1e293b');
+          
+          // Glowing Dual Screens with pulse
+          const isWorking = a.st == 'work';
+          g.fillStyle = isWorking ? '#38bdf8' : '#334155';
+          if (isWorking) { g.shadowColor = '#38bdf8'; g.shadowBlur = 8; }
+          rr(a.hx - 16, a.hy - 14, 32, 8, 2, g.fillStyle);
+          g.shadowBlur = 0;
+
+          // Keyboard & Mouse
+          rr(a.hx - 10, a.hy + 2, 20, 6, 1, '#0f172a');
+        }
+      }
+
+      // 6. Flying Gold Particle Data Packets
+      for (const p of pk) {
+        const x1 = p.a.hx, y1 = p.a.hy, x2 = p.b.hx, y2 = p.b.hy;
+        const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - 90;
+        const b = t => [(1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) ** 2 * y1 + 2 * (1 - t) * t * cy + t * t * y2];
+
+        g.strokeStyle = 'rgba(245, 158, 11, 0.4)'; g.lineWidth = 2;
+        g.beginPath();
+        for (let t = 0; t <= p.t; t += 0.02) { const q = b(t); t ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }
+        g.stroke();
+
+        const h = b(p.t);
+        g.shadowColor = '#ffd66b'; g.shadowBlur = 15;
+        g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(h[0], h[1], 5, 0, 7); g.fill(); g.shadowBlur = 0;
+      }
+
+      // 7. Render All Humanoid Agents with Animation
+      for (const a of A) {
+        if (a.on) drawHumanTopDown(a, 0.016);
+      }
+    }
+
+    // --- Main 60 FPS Loop ---
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+
+      // Update Packets
+      for (const p of pk) p.t += dt / 1.2;
+      pk = pk.filter(p => { if (p.t >= 1) { p.done(); return false; } return true; });
+
+      // Update Agents
+      for (const a of A) {
+        if (!a.on) continue;
+        mv(a, dt);
+
+        if (a.st == 'work' && a.T) {
+          const t = a.T; t.t0 += dt; t.p = Math.min(0.92, t.p + dt * 0.12);
+          if (t.res != null && t.t0 > 4.5) fin(a);
+        } else if (a.st == 'cafe' || a.st == 'rest') {
+          a.en = Math.min(100, a.en + (a.st == 'cafe' ? 24 : 14) * dt);
+          a.t0 += dt;
+          if (a.en >= 100 && a.t0 > 4) desk(a);
+        } else if (a.st == 'idle' && !em && !gt) {
+          a.c = (a.c || 0) + dt;
+          if (a.c > 1) {
+            a.c = 0;
+            if (a.q.length) start(a);
+            else if (a.en < 35) rech(a, Math.random() < 0.5 ? 'cafe' : 'rest');
+            else if (Math.random() < 0.02) rech(a, 'cafe');
+          }
+        }
+      }
+
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // --- UI Controls & Modals ---
+    function mod(n) { $('#md').className = 'mod'; $('#mb').replaceChildren(...n); }
+    const closeM = () => $('#md').className = 'mod h';
+    const fld = (l, e) => { const d = el('label', l); d.append(e); return d; };
+
+    function setup() {
+      const nm = el('input'); nm.value = S.name || '';
+      const fo = el('select');
+      fo.innerHTML = '<option value="A">تكنولوجيا وبرمجة</option><option value="B">تجارة ومبيعات</option><option value="C">مالية وقانون</option><option value="D">ميديا واستخبارات</option>';
+      fo.value = S.focus || 'A';
+      const nn = el('select'); for (let i = 5; i <= 15; i++) nn.add(new Option(i, i)); nn.value = S.n || 15;
+      const pv = el('select'); pv.innerHTML = '<option value="groq">Groq (سريع جداً)</option><option value="or">OpenRouter</option>'; pv.value = S.prov || 'groq';
+      const k = el('input'); k.type = 'password'; k.placeholder = 'فارغ = وضع DEMO مجاني'; k.value = S.key || '';
+      const ok = el('button', 'حفظ ودخول المقر', 'go');
+      ok.onclick = () => {
+        Object.assign(S, { name: nm.value.trim() || 'سعادة الرئيس', focus: fo.value, n: +nn.value, prov: pv.value, key: k.value.trim() });
+        save();
+        A.forEach(a => a.on = a.i < S.n);
+        closeM();
+        log('👋 ' + S.name + ' دخل لـ قاعة العمليات');
+      };
+      mod([el('b', '⚙️ إعدادات خادم الذكاء الاصطناعي (LJNOVA AI Server)'), fld('اسم المستخدم', nm), fld('القطاع الافتراضي', fo), fld('عدد الوكلاء النشطين', nn), fld('مزود الذكاء الاصطناعي', pv), fld('مفتاح API الخاص بك', k), ok]);
+    }
+
+    function card(a) {
+      sel = a; const c = $('#card'); c.className = 'pan';
+      c.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #d4af3755; padding-bottom:6px; margin-bottom:8px;">
+          <b style="color:var(--gold); font-size:1rem;">${a.n}</b>
+          <span style="font-size:0.75rem; color:#38bdf8;">${DEP[a.d][0]}</span>
+        </div>
+        <div style="font-size:0.8rem; color:#cbd5e1; margin-bottom:6px;">${a.ro}</div>
+        <div id="cs" class="msg"></div>
+        <div style="font-size:0.75rem; font-weight:700;">طاقة الوكيل:</div>
+        <div class="bar"><i id="ce"></i></div>
+        <div style="font-size:0.75rem; font-weight:700;">تقدم المهمة:</div>
+        <div class="bar"><i id="cp"></i></div>
+        <div id="ch"></div>
+        <form id="cf"><input id="cq" placeholder="توجيه مباشر لـ ${a.f}…"></form>
+        <button id="cx" style="width:100%; margin-top:8px;">إغلاق النافذة</button>
+      `;
+      const ch = $('#ch');
+      a.hist.forEach(h => ch.append(el('div', h, 'msg')));
+      $('#cx').onclick = () => { c.className = 'pan h'; sel = null; };
+      $('#cf').onsubmit = async e => {
+        e.preventDefault();
+        const q = $('#cq').value.trim(); if (!q) return;
+        $('#cq').value = '';
+        a.hist.push('الرئيس : ' + q);
+        ch.append(el('div', 'الرئيس : ' + q, 'msg'));
+        const r = await llmQ(persona(a), q);
+        a.hist.push(a.f + ' : ' + r);
+        ch.append(el('div', a.f + ' : ' + r, 'msg'));
+      };
+    }
+
+    setInterval(() => {
+      const a = sel; if (!a) return;
+      $('#cs').textContent = ({ idle: '🟢 متوفر للخدمة', walk: '🚶 في تحرك', work: '💻 منهمك فـ العمل', cafe: '☕ استراحة قهوة', rest: '🔋 شحن الطاقة', meet: '🗣️ في اجتماع' })[a.st] + (a.T ? ' — ' + a.T.text.slice(0, 50) : '') + (a.q.length ? ' (+' + a.q.length + ' مهام مؤجلة)' : '');
+      $('#ce').style.width = a.en + '%';
+      $('#cp').style.width = (a.T ? a.T.p * 100 : 0) + '%';
+    }, 350);
+
+    // Click on canvas to select agent
+    cv.onclick = e => {
+      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+      const a = A.find(a => a.on && Math.hypot(a.x - x, a.y - y) < 24);
+      if (a) card(a);
+    };
+
+    // Livrables
+    $('#bD').onclick = () => {
+      const d = $('#dr');
+      if (d.className == 'pan') { d.className = 'pan h'; return; }
+      d.className = 'pan';
+      d.replaceChildren(el('b', '📁 مخرجات ووثائق الشركة المنجزة (' + S.docs.length + ')'));
+      S.docs.forEach(x => { d.append(el('div', x.who + ' — ' + x.task, 'msg'), el('div', x.res, 'msg')); });
+      const c = el('button', 'تفريغ الأرشيف');
+      c.onclick = () => { S.docs = []; S.log = []; save(); d.className = 'pan h'; log('🧹 تم تفريغ الذاكرة'); };
+      d.append(c);
+    };
+
+    // Timeline Log
+    $('#bT').onclick = () => {
+      const b = el('button', 'إغلاق'); b.onclick = closeM;
+      mod([el('b', '📜 السجل التاريخي لأوامر الشركة (Timeline)'), ...S.log.map(l => el('div', l, 'msg')), b]);
+    };
+
+    $('#bS').onclick = setup;
+    $('#cmd').onsubmit = e => { e.preventDefault(); assign($('#ci').value); $('#ci').value = ''; };
+
+    A.forEach(a => a.on = a.i < (S.n || 15));
+    if (!S.name) setup(); else log('👋 أهلاً بعودتك يا سعادة الرئيس ' + S.name);
+
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
