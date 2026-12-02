@@ -3,55 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>LJNOVA 3D HQ | المقر الافتراضي التفاعلي</title>
+  <title>LJNOVA 3D Hyper-Realistic HQ | المقر التنفيذي المباشر</title>
   <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --gold: #f59e0b;
       --blue: #38bdf8;
-      --bg: #070b18;
-      --panel-bg: rgba(15, 23, 42, 0.88);
+      --bg: #030611;
+      --panel-bg: rgba(10, 15, 30, 0.88);
       --border: rgba(255, 255, 255, 0.12);
       --text: #f8fafc;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Readex Pro', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background-color: var(--bg); color: var(--text); overflow: hidden; width: 100vw; height: 100vh; position: relative; user-select: none; }
 
-    /* 3D Canvas Fullscreen */
-    #canvas3d { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; display: block; outline: none; }
+    #canvas3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; outline: none; }
 
     /* Top HUD */
     .top-hud { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
-    .company-tag { background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border); padding: 8px 16px; border-radius: 12px; font-weight: 900; font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); pointer-events: auto; }
-    .company-tag span { color: var(--gold); font-size: 0.75rem; background: rgba(245, 158, 11, 0.18); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .company-tag { background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--border); padding: 8px 16px; border-radius: 12px; font-weight: 900; font-size: 1rem; color: #fff; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.6); pointer-events: auto; }
+    .company-tag span { color: var(--gold); font-size: 0.72rem; background: rgba(245, 158, 11, 0.18); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3); }
 
     .camera-modes { display: flex; gap: 6px; pointer-events: auto; }
     .cam-btn { background: var(--panel-bg); backdrop-filter: blur(8px); border: 1px solid var(--border); color: #cbd5e1; padding: 7px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
     .cam-btn:hover, .cam-btn.active { background: #2563eb; color: #fff; border-color: #38bdf8; }
 
-    /* Floating 2D Billboards above 3D heads */
+    /* Floating 2D Billboards */
     #overlaysContainer { position: absolute; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
     .agent-overlay { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; transition: opacity 0.2s; will-change: transform; }
-    .agent-emoji-bubble { font-size: 1.5rem; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.8)); animation: floatEmoji 2s infinite ease-in-out; }
+    .agent-emoji-bubble { font-size: 1.4rem; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.9)); animation: floatEmoji 2.2s infinite ease-in-out; }
     @keyframes floatEmoji { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
-    .agent-tag { background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(6px); border: 1px solid var(--border); border-radius: 20px; padding: 2px 8px; font-size: 0.65rem; font-weight: 800; color: #fff; margin-top: 2px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+    .agent-tag { background: rgba(10, 15, 30, 0.92); backdrop-filter: blur(6px); border: 1px solid var(--border); border-radius: 20px; padding: 2px 8px; font-size: 0.65rem; font-weight: 800; color: #fff; margin-top: 2px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.6); }
     .agent-tag.ceo { border-color: var(--gold); color: var(--gold); }
 
     /* Bottom Presidential Dock */
     .president-dock { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 680px; z-index: 30; display: flex; flex-direction: column; gap: 8px; }
     
-    .ceo-feed { background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 0.82rem; line-height: 1.4; color: #e2e8f0; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.6); max-height: 80px; overflow-y: auto; }
-    .ceo-avatar-badge { width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+    .ceo-feed { background: var(--panel-bg); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 0.82rem; line-height: 1.4; color: #e2e8f0; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.7); max-height: 80px; overflow-y: auto; }
+    .ceo-avatar-badge { width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; box-shadow: 0 0 12px rgba(245, 158, 11, 0.6); }
     
-    .input-bar { display: flex; gap: 8px; background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 14px; padding: 6px; box-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+    .input-bar { display: flex; gap: 8px; background: var(--panel-bg); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 14px; padding: 6px; box-shadow: 0 6px 24px rgba(0,0,0,0.7); }
     .input-bar input { flex: 1; background: transparent; border: none; outline: none; padding: 8px 12px; color: #fff; font-size: 0.9rem; font-weight: 500; }
     .input-bar input::placeholder { color: #64748b; font-size: 0.85rem; }
     
     .btn-send { background: linear-gradient(135deg, var(--gold) 0%, #d97706 100%); color: #000; border: none; padding: 8px 18px; border-radius: 10px; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
-    .btn-send:hover { transform: scale(1.02); filter: brightness(1.1); }
+    .btn-send:hover { transform: scale(1.02); filter: brightness(1.15); }
 
-    .touch-hint { position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 4px 14px; font-size: 0.72rem; color: #94a3b8; pointer-events: none; z-index: 20; white-space: nowrap; }
+    .touch-hint { position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.75); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 4px 14px; font-size: 0.72rem; color: #cbd5e1; pointer-events: none; z-index: 20; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -59,17 +58,17 @@
   <!-- Top HUD -->
   <div class="top-hud">
     <div class="company-tag">
-      ⚡ LJNOVA <span>3D VIRTUAL HQ</span>
+      ⚡ LJNOVA <span>HYPER-REALISTIC HQ</span>
     </div>
     <div class="camera-modes">
-      <button class="cam-btn active" onclick="setCameraView('top', this)">📐 علوية</button>
-      <button class="cam-btn" onclick="setCameraView('meeting', this)">💼 اجتماعات</button>
-      <button class="cam-btn" onclick="setCameraView('lounge', this)">☕ استراحة</button>
-      <button class="cam-btn" onclick="setCameraView('free', this)">🎥 حرة</button>
+      <button class="cam-btn active" onclick="setCameraView('top', this)">📐 نظرة شاملة</button>
+      <button class="cam-btn" onclick="setCameraView('meeting', this)">💼 قاعة الاجتماعات</button>
+      <button class="cam-btn" onclick="setCameraView('lounge', this)">☕ استراحة القهوة</button>
+      <button class="cam-btn" onclick="setCameraView('free', this)">🎥 زاوية سينمائية</button>
     </div>
   </div>
 
-  <div class="touch-hint">👆 حرّك بـ لاصوري أو بصباعك فـ أي جهة باش تدور الكاميرا 360° وتكبر وتصغر</div>
+  <div class="touch-hint">👆 حرّك بـ لاصوري أو بصباعك 360° | كليكي على أي مكتب لتقريب الكاميرا لعنده</div>
 
   <!-- 3D Canvas -->
   <canvas id="canvas3d"></canvas>
@@ -81,40 +80,71 @@
   <div class="president-dock">
     <div class="ceo-feed" id="ceoFeed">
       <div class="ceo-avatar-badge">👑</div>
-      <div id="ceoText">مرحباً بك فـ المقر 3D يا سعادة الرئيس! الكاميرا العلوية مسلطة، الوكلاء كاملين فـ مكاتبهم. كتب ليا أي أمر باش نوزع المهام فالبلاصة!</div>
+      <div id="ceoText">مرحباً بك فـ المقر التنفيذي المطور يا سعادة الرئيس! الموظفون كيتحركو فـ مكاتبهم، الشاشات كتعرض البيانات لايف. كتب ليا أي أمر باش نوزع المهام فـ الحين!</div>
     </div>
     <div class="input-bar">
-      <input type="text" id="cmdInput" placeholder="اكتب أمرك المباشر يا سعادة الرئيس (مثال: قهوة، اجتماع، كود، تصميم، محامي...)" onkeydown="if(event.key==='Enter') sendOrder()">
+      <input type="text" id="cmdInput" placeholder="اكتب أمرك المباشر يا سعادة الرئيس (مثال: قهوة، اجتماع، برمجة، تصميم، المحامي...)" onkeydown="if(event.key==='Enter') sendOrder()">
       <button class="btn-send" onclick="sendOrder()">إرسال الأمر</button>
     </div>
   </div>
 
-  <!-- Standalone Three.js Only -->
+  <!-- Standalone Three.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <script>
     // --- 1. Scene, Camera & Renderer ---
     const canvas = document.getElementById('canvas3d');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x070b18);
-    scene.fog = new THREE.FogExp2(0x070b18, 0.02);
+    scene.background = new THREE.Color(0x030611);
+    scene.fog = new THREE.FogExp2(0x030611, 0.022);
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 120);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 120);
 
-    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    // --- 2. Reliable Native 3D Orbit Controller (Zero External Dependencies) ---
+    // --- 2. Dynamic Texture Generator (Real Working Screens with Scrolling Code/Data) ---
+    const codeCanvas = document.createElement('canvas');
+    codeCanvas.width = 256;
+    codeCanvas.height = 128;
+    const ctx = codeCanvas.getContext('2d');
+    const screenTexture = new THREE.CanvasTexture(codeCanvas);
+
+    let scrollOffset = 0;
+    function updateScreenCanvas() {
+      scrollOffset += 1.2;
+      ctx.fillStyle = '#0a1122';
+      ctx.fillRect(0, 0, 256, 128);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '10px monospace';
+      ctx.fillText('const revenue = 49494; // LJNOVA OS', 10, 20 - (scrollOffset % 120));
+      ctx.fillText('function dispatchAgent(task) {', 10, 36 - (scrollOffset % 120));
+      ctx.fillStyle = '#10b981';
+      ctx.fillText('  return AI_AGENTS.execute();', 10, 52 - (scrollOffset % 120));
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillText('} // CONNECTED: 36 AGENTS', 10, 68 - (scrollOffset % 120));
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('>> LIVE SERVER: 60 FPS OK', 10, 84 - (scrollOffset % 120));
+      ctx.fillText('>> CLIENT WHATSAPP: ONLINE', 10, 100 - (scrollOffset % 120));
+      ctx.fillText('>> DEVIS GENERATED: 28 OK', 10, 116 - (scrollOffset % 120));
+      ctx.fillText('// MONITORING ACTIVE...', 10, 132 - (scrollOffset % 120));
+
+      screenTexture.needsUpdate = true;
+    }
+
+    // --- 3. Native Smooth Orbit Controls ---
     let isDragging = false;
     let prevMouse = { x: 0, y: 0 };
-    let spherical = { radius: 26, theta: 0, phi: Math.PI / 3.2 };
-    let target = new THREE.Vector3(0, 0, 0);
+    let spherical = { radius: 24, theta: 0, phi: Math.PI / 3.4 };
+    let target = new THREE.Vector3(0, 0.5, 0);
 
     function updateCamera() {
-      spherical.phi = Math.max(0.1, Math.min(Math.PI / 2.05, spherical.phi));
-      spherical.radius = Math.max(6, Math.min(48, spherical.radius));
+      spherical.phi = Math.max(0.12, Math.min(Math.PI / 2.08, spherical.phi));
+      spherical.radius = Math.max(6, Math.min(45, spherical.radius));
 
       camera.position.x = target.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
       camera.position.y = target.y + spherical.radius * Math.cos(spherical.phi);
@@ -123,158 +153,200 @@
     }
     updateCamera();
 
-    // Mouse Listeners
-    canvas.addEventListener('mousedown', (e) => {
-      isDragging = true;
-      prevMouse = { x: e.clientX, y: e.clientY };
-    });
+    canvas.addEventListener('mousedown', (e) => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
     window.addEventListener('mouseup', () => { isDragging = false; });
     window.addEventListener('mousemove', (e) => {
       if (!isDragging) return;
-      const dx = e.clientX - prevMouse.x;
-      const dy = e.clientY - prevMouse.y;
-      spherical.theta -= dx * 0.006;
-      spherical.phi -= dy * 0.006;
+      spherical.theta -= (e.clientX - prevMouse.x) * 0.006;
+      spherical.phi -= (e.clientY - prevMouse.y) * 0.006;
       updateCamera();
       prevMouse = { x: e.clientX, y: e.clientY };
     });
 
-    // Touch Listeners
     canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        isDragging = true;
-        prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      }
+      if (e.touches.length === 1) { isDragging = true; prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }
     }, { passive: true });
     window.addEventListener('touchend', () => { isDragging = false; });
     window.addEventListener('touchmove', (e) => {
       if (!isDragging || e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - prevMouse.x;
-      const dy = e.touches[0].clientY - prevMouse.y;
-      spherical.theta -= dx * 0.006;
-      spherical.phi -= dy * 0.006;
+      spherical.theta -= (e.touches[0].clientX - prevMouse.x) * 0.006;
+      spherical.phi -= (e.touches[0].clientY - prevMouse.y) * 0.006;
       updateCamera();
       prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     }, { passive: true });
 
-    // Zoom
     window.addEventListener('wheel', (e) => {
       spherical.radius += e.deltaY * 0.025;
       updateCamera();
     }, { passive: true });
 
-    // --- 3. Lighting ---
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-    scene.add(ambientLight);
+    // --- 4. Architectural Lighting ---
+    const amb = new THREE.AmbientLight(0xffffff, 0.45);
+    scene.add(amb);
 
-    const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.9);
-    dirLight.position.set(15, 25, 12);
-    dirLight.castShadow = true;
-    scene.add(dirLight);
+    const sun = new THREE.DirectionalLight(0xfff7ed, 0.8);
+    sun.position.set(12, 22, 12);
+    sun.castShadow = true;
+    sun.shadow.mapSize.width = 2048;
+    sun.shadow.mapSize.height = 2048;
+    scene.add(sun);
 
-    const blueNeon = new THREE.PointLight(0x38bdf8, 1.5, 22);
-    blueNeon.position.set(-7, 4, 0);
-    scene.add(blueNeon);
+    // Warm ceiling downlights
+    const warmLight1 = new THREE.PointLight(0xffedd5, 1.2, 18);
+    warmLight1.position.set(0, 5, -6);
+    scene.add(warmLight1);
 
-    const goldNeon = new THREE.PointLight(0xf59e0b, 1.5, 22);
-    goldNeon.position.set(7, 4, 0);
-    scene.add(goldNeon);
+    const warmLight2 = new THREE.PointLight(0x38bdf8, 1.4, 20);
+    warmLight2.position.set(-6, 4, 0);
+    scene.add(warmLight2);
 
-    // --- 4. Office Architecture & Floor ---
-    const floorGeo = new THREE.PlaneGeometry(36, 26);
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.1 });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
+    const warmLight3 = new THREE.PointLight(0xf59e0b, 1.4, 20);
+    warmLight3.position.set(6, 4, 0);
+    scene.add(warmLight3);
+
+    // --- 5. Office Architecture (Realistic Dark Wood Floor & Glass) ---
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(38, 28),
+      new THREE.MeshStandardMaterial({ color: 0x0c1322, roughness: 0.35, metalness: 0.25 })
+    );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const grid = new THREE.GridHelper(36, 36, 0x1e3a5f, 0x111c33);
+    // Grid Floor
+    const grid = new THREE.GridHelper(38, 38, 0x1e3a5f, 0x0f1b33);
     grid.position.y = 0.01;
     scene.add(grid);
 
-    function createRug(w, d, x, z, col) {
-      const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 }));
+    // Executive Rugs
+    function makeRug(w, d, x, z, col) {
+      const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 }));
       r.rotation.x = -Math.PI / 2;
       r.position.set(x, 0.02, z);
       r.receiveShadow = true;
       scene.add(r);
     }
-    createRug(11, 9, -7.5, 0, 0x131e33);  // Tech Wing
-    createRug(11, 9, 7.5, 0, 0x131e33);   // Sales Wing
-    createRug(14, 7, 0, -7.5, 0x04283f);  // War Room
-    createRug(9, 5, 0, 7.5, 0x1e1b4b);    // Lounge
+    makeRug(11, 9, -7.5, 0, 0x111c30);
+    makeRug(11, 9, 7.5, 0, 0x111c30);
+    makeRug(14, 7, 0, -7.5, 0x052033);
+    makeRug(9, 5, 0, 7.5, 0x1b193d);
 
-    // --- 5. Desks & Props Builders ---
-    const deskMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
-    const chairMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5 });
-    const screenGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    // Glass Partitions (Bureaux vitrés modernes)
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.28,
+      roughness: 0.1,
+      metalness: 0.1,
+      transmission: 0.6
+    });
 
-    function createDesk(x, z, rotY = 0) {
+    function makeGlassWall(w, h, x, z, rotY = 0) {
+      const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), glassMat);
+      g.position.set(x, h / 2, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+      // Chrome post
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, h), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 }));
+      post.position.set(x - w / 2, h / 2, z);
+      scene.add(post);
+    }
+    makeGlassWall(13, 2.5, 0, -3.8); // Glass wall between War Room and Hall
+
+    // --- 6. Realistic Furniture Builders ---
+    const deskMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.1 });
+    const woodLegMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 });
+    const screenBezelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
+    const screenContentMat = new THREE.MeshBasicMaterial({ map: screenTexture });
+
+    function createDeskStation(x, z, rotY = 0) {
       const g = new THREE.Group();
-      // Table top
-      const top = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 1.2), deskMat);
-      top.position.y = 1.1;
+
+      // Curved/Beveled desk top
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.2), deskMat);
+      top.position.y = 1.05;
       top.castShadow = true;
       g.add(top);
 
-      // Monitor
-      const monitor = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.65, 0.06), deskMat);
-      monitor.position.set(0, 1.6, -0.3);
-      g.add(monitor);
+      // Angled modern wood legs
+      const legGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.05);
+      [[-1.05, -0.5], [1.05, -0.5], [-1.05, 0.5], [1.05, 0.5]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(legGeo, woodLegMat);
+        leg.position.set(lx, 0.52, lz);
+        g.add(leg);
+      });
 
-      const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), screenGlowMat);
-      screen.position.set(0, 1.6, -0.26);
-      g.add(screen);
+      // Ultrawide Curved Monitor with live glowing screen
+      const monitorBack = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.65, 0.05), screenBezelMat);
+      monitorBack.position.set(0, 1.55, -0.3);
+      g.add(monitorBack);
+
+      const monitorDisplay = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.57), screenContentMat);
+      monitorDisplay.position.set(0, 1.55, -0.27);
+      g.add(monitorDisplay);
+
+      // Aluminum monitor stand
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 }));
+      stand.position.set(0, 1.25, -0.3);
+      g.add(stand);
+
+      // Slim keyboard & glowing mouse
+      const kb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.015, 0.2), new THREE.MeshBasicMaterial({ color: 0x334155 }));
+      kb.position.set(0, 1.1, 0.1);
+      g.add(kb);
 
       g.position.set(x, 0, z);
       g.rotation.y = rotY;
       scene.add(g);
     }
 
-    // War Room Big Table
-    const warTable = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 0.15, 32), new THREE.MeshStandardMaterial({ color: 0x1e3a5f, metalness: 0.3, roughness: 0.3 }));
-    warTable.position.set(0, 1.1, -7.5);
+    // War Room Big Oval Table
+    const warTable = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 0.15, 36), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25, metalness: 0.4 }));
+    warTable.position.set(0, 1.05, -7.5);
+    warTable.castShadow = true;
     scene.add(warTable);
 
-    // Wall Presentation Screen
-    const wallScreen = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 0.1), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
-    wallScreen.position.set(0, 4.2, -12.5);
+    // Big Wall Screen
+    const wallScreen = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.2, 0.08), screenContentMat);
+    wallScreen.position.set(0, 4.2, -12);
     scene.add(wallScreen);
 
     // Coffee Lounge Sofa
-    const sofa = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.65, 1.4), new THREE.MeshStandardMaterial({ color: 0x4338ca }));
-    sofa.position.set(0, 0.4, 8);
+    const sofa = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.6, 1.5), new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.8 }));
+    sofa.position.set(0, 0.35, 8);
+    sofa.castShadow = true;
     scene.add(sofa);
 
     // Office Plants
-    function createPlant(x, z) {
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-      pot.position.set(x, 0.4, z);
-      const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65), new THREE.MeshStandardMaterial({ color: 0x10b981 }));
-      leaves.position.set(x, 1, z);
+    function createFicusPlant(x, z) {
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.85, 16), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      pot.position.set(x, 0.42, z);
+      const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.65, 12, 12), new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.7 }));
+      leaves.position.set(x, 1.1, z);
+      leaves.scale.set(1, 1.3, 1);
       scene.add(pot);
       scene.add(leaves);
     }
-    createPlant(-12, -9);
-    createPlant(12, -9);
-    createPlant(-12, 9);
-    createPlant(12, 9);
+    createFicusPlant(-12, -9);
+    createFicusPlant(12, -9);
+    createFicusPlant(-12, 9);
+    createFicusPlant(12, 9);
 
     // Desks layout
-    createDesk(-7.5, -1.5, 0);
-    createDesk(-7.5, 1.5, Math.PI);
-    createDesk(-9.5, 0, Math.PI / 2);
+    createDeskStation(-7.5, -1.5, 0);
+    createDeskStation(-7.5, 1.5, Math.PI);
+    createDeskStation(-9.5, 0, Math.PI / 2);
 
-    createDesk(7.5, -1.5, 0);
-    createDesk(7.5, 1.5, Math.PI);
-    createDesk(9.5, 0, -Math.PI / 2);
+    createDeskStation(7.5, -1.5, 0);
+    createDeskStation(7.5, 1.5, Math.PI);
+    createDeskStation(9.5, 0, -Math.PI / 2);
 
-    // --- 6. Quasi-Human Realistic 3D Agents (with hands, legs, head, dynamic emotion) ---
-    const agents = [
+    // --- 7. Quasi-Human 3D Agents with Real Joint Animations (Breathing, Typing, Head Turning) ---
+    const agentsData = [
       { id: 'ceo', name: 'عمر / NOVA', role: 'الرئيس التنفيذي', emoji: '👑', x: 0, z: -5.7, rot: Math.PI, skin: 0xfbd38d, suit: 0x0f172a, isCeo: true },
       { id: 'lawyer', name: 'المحامي (36)', role: 'محامي الشركة', emoji: '⚖️', x: 2.2, z: -7, rot: Math.PI + 0.8, skin: 0xf6ad55, suit: 0x1e293b },
       { id: 'strat', name: 'المستشار', role: 'استراتيجي', emoji: '🧐', x: -2.2, z: -7, rot: Math.PI - 0.8, skin: 0xfbd38d, suit: 0x334155 },
-      
+
       // Dev Wing (Left)
       { id: 'coder', name: 'أمين', role: 'وكيل البرمجة', emoji: '💻', x: -7.5, z: -2.3, rot: Math.PI, skin: 0xfbd38d, suit: 0x2563eb },
       { id: 'security', name: 'كريم', role: 'الأمن السيبراني', emoji: '🛡️', x: -7.5, z: 2.3, rot: 0, skin: 0xed8936, suit: 0xdc2626 },
@@ -289,43 +361,58 @@
       { id: 'research', name: 'زكريا', role: 'البحث والـ SEO', emoji: '☕', x: 0, z: 7.6, rot: 0, skin: 0xfbd38d, suit: 0x4f46e5 }
     ];
 
-    const agentMeshes = [];
+    const agentObjects = [];
     const overlaysContainer = document.getElementById('overlaysContainer');
 
-    agents.forEach(data => {
+    agentsData.forEach(data => {
       const g = new THREE.Group();
       const skinMat = new THREE.MeshStandardMaterial({ color: data.skin, roughness: 0.5 });
       const suitMat = new THREE.MeshStandardMaterial({ color: data.suit, roughness: 0.6 });
 
       // Torso
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.8, 0.45), suitMat);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.42), suitMat);
       body.position.y = 1.05;
+      body.castShadow = true;
       g.add(body);
 
       // Head
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), skinMat);
-      head.position.y = 1.6;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), skinMat);
+      head.position.y = 1.58;
+      head.castShadow = true;
       g.add(head);
 
-      // Arms & Hands
-      const armGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.55);
+      // Hair cap
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      hair.position.y = 1.62;
+      g.add(hair);
+
+      // Animated Arms (Left & Right)
+      const armGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.55);
       const lArm = new THREE.Mesh(armGeo, suitMat);
-      lArm.position.set(-0.38, 1.05, 0.2);
-      lArm.rotation.x = Math.PI / 3.5;
+      lArm.position.set(-0.38, 1.05, 0.15);
       g.add(lArm);
 
       const rArm = new THREE.Mesh(armGeo, suitMat);
-      rArm.position.set(0.38, 1.05, 0.2);
-      rArm.rotation.x = Math.PI / 3.5;
+      rArm.position.set(0.38, 1.05, 0.15);
       g.add(rArm);
 
-      // Chair
-      const chair = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.1), chairMat);
-      chair.position.y = 0.65;
-      g.add(chair);
-      const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.7, 0.1), chairMat);
-      backrest.position.set(0, 1.05, -0.32);
-      g.add(backrest);
+      // Animated Hands
+      const handGeo = new THREE.SphereGeometry(0.08, 8, 8);
+      const lHand = new THREE.Mesh(handGeo, skinMat);
+      lHand.position.set(-0.38, 0.82, 0.42);
+      g.add(lHand);
+
+      const rHand = new THREE.Mesh(handGeo, skinMat);
+      rHand.position.set(0.38, 0.82, 0.42);
+      g.add(rHand);
+
+      // Ergonomic Mesh Chair
+      const chairBase = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      chairBase.position.y = 0.65;
+      g.add(chairBase);
+      const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.8, 0.08), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.3 }));
+      chairBack.position.set(0, 1.1, -0.3);
+      g.add(chairBack);
 
       g.position.set(data.x, 0, data.z);
       g.rotation.y = data.rot;
@@ -341,108 +428,181 @@
       `;
       overlaysContainer.appendChild(overlay);
 
-      agentMeshes.push({ data, group: g, head, overlay });
+      agentObjects.push({ data, group: g, head, body, lArm, rArm, lHand, rHand, overlay, baseY: 1.05 });
     });
 
-    // --- 7. Camera Controls Modes ---
+    // --- 8. Walking Agent (Officer Patrolling the Office) ---
+    const walkerGroup = new THREE.Group();
+    const walkerMat = new THREE.MeshStandardMaterial({ color: 0x0284c7 });
+    const walkerSkin = new THREE.MeshStandardMaterial({ color: 0xfbd38d });
+    const wBody = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.4), walkerMat);
+    wBody.position.y = 1.3;
+    walkerGroup.add(wBody);
+    const wHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), walkerSkin);
+    wHead.position.y = 1.85;
+    walkerGroup.add(wHead);
+    const wLegGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.8);
+    const wLeftLeg = new THREE.Mesh(wLegGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    wLeftLeg.position.set(-0.18, 0.5, 0);
+    walkerGroup.add(wLeftLeg);
+    const wRightLeg = new THREE.Mesh(wLegGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    wRightLeg.position.set(0.18, 0.5, 0);
+    walkerGroup.add(wRightLeg);
+    walkerGroup.position.set(-4, 0, 4);
+    scene.add(walkerGroup);
+
+    let walkTime = 0;
+    function animateWalkingAgent() {
+      walkTime += 0.025;
+      const radiusX = 4.5;
+      const radiusZ = 3.5;
+      walkerGroup.position.x = Math.sin(walkTime * 0.6) * radiusX;
+      walkerGroup.position.z = Math.cos(walkTime * 0.6) * radiusZ;
+      walkerGroup.rotation.y = -walkTime * 0.6 + Math.PI / 2;
+
+      // Leg swings
+      wLeftLeg.rotation.x = Math.sin(walkTime * 5) * 0.45;
+      wRightLeg.rotation.x = -Math.sin(walkTime * 5) * 0.45;
+    }
+
+    // --- 9. Camera Presets ---
     function setCameraView(mode, btn) {
       document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
       if(btn) btn.classList.add('active');
 
       if (mode === 'top') {
-        spherical = { radius: 26, theta: 0, phi: Math.PI / 3.2 };
-        target = new THREE.Vector3(0, 0, 0);
+        animateCamera(24, 0, Math.PI / 3.4, 0, 0.5, 0);
       } else if (mode === 'meeting') {
-        spherical = { radius: 11, theta: 0, phi: Math.PI / 3.8 };
-        target = new THREE.Vector3(0, 1.2, -7.5);
+        animateCamera(10, 0, Math.PI / 3.8, 0, 1.2, -7.5);
       } else if (mode === 'lounge') {
-        spherical = { radius: 10, theta: Math.PI, phi: Math.PI / 3.5 };
-        target = new THREE.Vector3(0, 1, 7.5);
+        animateCamera(9, Math.PI, Math.PI / 3.5, 0, 1, 7.5);
       } else {
-        spherical = { radius: 24, theta: 0.7, phi: Math.PI / 3.2 };
-        target = new THREE.Vector3(0, 0, 0);
+        animateCamera(22, 0.8, Math.PI / 3.2, 0, 0.5, 0);
       }
-      updateCamera();
     }
 
-    // --- 8. Executive Command Terminal (With CEO) ---
+    function animateCamera(rad, th, ph, tx, ty, tz) {
+      const sRad = spherical.radius, sTh = spherical.theta, sPh = spherical.phi;
+      const sTarg = target.clone();
+      const eTarg = new THREE.Vector3(tx, ty, tz);
+      let t = 0;
+      function step() {
+        t += 0.05;
+        spherical.radius = THREE.MathUtils.lerp(sRad, rad, t);
+        spherical.theta = THREE.MathUtils.lerp(sTh, th, t);
+        spherical.phi = THREE.MathUtils.lerp(sPh, ph, t);
+        target.lerpVectors(sTarg, eTarg, t);
+        updateCamera();
+        if (t < 1) requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    // --- 10. Click to Inspect Agent Desk ---
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+
+    window.addEventListener('click', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || isDragging) return;
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+
+      const intersects = raycaster.intersectObjects(agentObjects.map(a => a.group), true);
+      if (intersects.length > 0) {
+        const hitGroup = intersects[0].object.parent;
+        const clickedAgent = agentObjects.find(a => a.group === hitGroup || a.group.children.includes(intersects[0].object));
+        if (clickedAgent) {
+          animateCamera(8, clickedAgent.group.rotation.y + Math.PI, Math.PI / 3.6, clickedAgent.data.x, 1.2, clickedAgent.data.z);
+          document.getElementById('ceoText').innerHTML = `<strong>البوس:</strong> كتشوف دابا مكتب <strong>${clickedAgent.data.name}</strong> (${clickedAgent.data.role}) - الحالة: ${clickedAgent.data.emoji}`;
+        }
+      }
+    });
+
+    // --- 11. Executive Command Dispatcher ---
     function sendOrder() {
       const input = document.getElementById('cmdInput');
       const order = input.value.trim();
       if (!order) return;
-
       input.value = '';
+
       const lower = order.toLowerCase();
       let ceoReply = '';
       let targetId = 'ceo';
       let targetEmoji = '🔥';
 
-      if (lower.includes('كود') || lower.includes('برمج') || lower.includes('تطبيق') || lower.includes('apk') || lower.includes('dofily')) {
+      if (lower.includes('كود') || lower.includes('برمج') || lower.includes('تطبيق') || lower.includes('dofily') || lower.includes('apk')) {
         targetId = 'coder';
         targetEmoji = '🚀';
-        ceoReply = 'أمرك مطاع يا سعادة الرئيس! كلفت أمين (وكيل البرمجة) دابا نيت، وهاهو شعل عندو الضوء فـ شاشتو وبدا يكودي!';
-        document.getElementById('emoji-coder').innerText = '💻';
-      } else if (lower.includes('لوغو') || lower.includes('تصميم') || lower.includes('ديزاين') || lower.includes('أيقونة')) {
+        ceoReply = 'أمرك مطاع يا سعادة الرئيس! كلفت أمين (وكيل البرمجة)، وهاهو كيطقطق فـ الكلافي والشاشة كتعرض الأكواد لايف!';
+      } else if (lower.includes('لوغو') || lower.includes('تصميم') || lower.includes('ديزاين')) {
         targetId = 'designer';
-        targetEmoji = '✨';
+        targetEmoji = '🎨';
         ceoReply = 'علم وينفذ يا سعادة المدير! ريم (وكيلة التصميم) استلمات المهمة دابا وبدات ترسم ليك الواجهة الفاخرة!';
-        document.getElementById('emoji-designer').innerText = '🎨';
-      } else if (lower.includes('محامي') || lower.includes('قانون') || lower.includes('عقد') || lower.includes('ورق')) {
+      } else if (lower.includes('محامي') || lower.includes('قانون') || lower.includes('عقد')) {
         targetId = 'lawyer';
         targetEmoji = '⚖️';
         ceoReply = 'حاضر يا سعادة الرئيس! محامي الشركة (الوكيل 36) تحرك دابا لدراسة البنود وحماية مصالحنا!';
-        document.getElementById('emoji-lawyer').innerText = '📜';
-      } else if (lower.includes('بيع') || lower.includes('فلوس') || lower.includes('واتساب') || lower.includes('صفقة')) {
+      } else if (lower.includes('بيع') || lower.includes('فلوس') || lower.includes('واتساب')) {
         targetId = 'sales';
         targetEmoji = '💰';
         ceoReply = 'الهدف فـ المرمى يا سعادة الرئيس! إيمان (وكيلة البيع) كتطلق حملة إقناع الكليان فالواتساب!';
-        document.getElementById('emoji-sales').innerText = '🤑';
       } else if (lower.includes('قهوة') || lower.includes('استراحة') || lower.includes('راحة')) {
         ceoReply = 'أمر رئاسي بالاستراحة! جميع وكلاء الشركة فـ ركن القهوة كيسترجعو النشاط!';
-        agents.forEach(a => {
-          document.getElementById(`emoji-${a.id}`).innerText = '☕';
-        });
-        targetId = 'research';
-      } else if (lower.includes('اجتماع') || lower.includes('طوارئ') || lower.includes('war room')) {
+        agentObjects.forEach(a => document.getElementById(`emoji-${a.data.id}`).innerText = '☕');
+        setCameraView('lounge', null);
+        return;
+      } else if (lower.includes('اجتماع') || lower.includes('war room')) {
         ceoReply = 'حالة استنفار قصوى! جميع الوكلاء التحقوا بـ قاعة War Room للاجتماع مع سعادة الرئيس!';
-        agents.forEach(a => {
-          document.getElementById(`emoji-${a.id}`).innerText = '🚨';
-        });
+        agentObjects.forEach(a => document.getElementById(`emoji-${a.data.id}`).innerText = '🚨');
         setCameraView('meeting', null);
-        targetId = 'ceo';
+        return;
       } else {
-        ceoReply = `استلمت أمرك يا سعادة الرئيس: "${order}". وزعت المهام على الوكلاء المعنيين والكل فـ حالة تأهب!`;
-        targetId = 'ceo';
+        ceoReply = `استلمت أمرك يا سعادة الرئيس: "${order}". وزعت المهام على الوكلاء المعنيين فـ البيرو والكل فـ حالة تأهب!`;
       }
 
       document.getElementById('ceoText').innerHTML = `<strong>البوس:</strong> ${ceoReply}`;
-
-      const targetAgent = agentMeshes.find(a => a.data.id === targetId);
-      if (targetAgent) {
+      const tAgent = agentObjects.find(a => a.data.id === targetId);
+      if (tAgent) {
         document.getElementById(`emoji-${targetId}`).innerText = targetEmoji;
-        const initY = targetAgent.group.position.y;
-        let b = 0;
-        const bounce = setInterval(() => {
-          b += 0.25;
-          targetAgent.group.position.y = initY + Math.sin(b) * 0.4;
-          if (b > Math.PI * 2) {
-            targetAgent.group.position.y = initY;
-            clearInterval(bounce);
-          }
-        }, 30);
+        animateCamera(9, tAgent.group.rotation.y + Math.PI, Math.PI / 3.6, tAgent.data.x, 1.2, tAgent.data.z);
       }
     }
 
-    // --- 9. Render & Billboard Sync Loop ---
+    // --- 12. Main 60 FPS Render & Animation Loop ---
+    let time = 0;
     const tempV = new THREE.Vector3();
 
     function renderLoop() {
       requestAnimationFrame(renderLoop);
+      time += 0.05;
 
-      // Project 3D Heads to 2D Screen Overlays
-      agentMeshes.forEach(({ head, overlay }) => {
+      // Animate Screen Textures (Scrolling code and data live!)
+      updateScreenCanvas();
+
+      // Animate Walking Agent
+      animateWalkingAgent();
+
+      // Animate Seated Agents (Breathing & Realistic Typing Movements)
+      agentObjects.forEach(({ head, body, lArm, rArm, lHand, rHand, overlay, baseY }, idx) => {
+        // Natural Breathing Body Sway
+        const breathe = Math.sin(time * 2 + idx) * 0.02;
+        body.position.y = baseY + breathe;
+        head.position.y = 1.58 + breathe;
+
+        // Realistic Keyboard Typing Motion
+        const typingSpeed = 12 + (idx % 3) * 2;
+        lArm.rotation.x = Math.PI / 3.4 + Math.sin(time * typingSpeed) * 0.08;
+        rArm.rotation.x = Math.PI / 3.4 - Math.sin(time * typingSpeed + 1) * 0.08;
+        lHand.position.y = 0.82 + Math.sin(time * typingSpeed) * 0.03;
+        rHand.position.y = 0.82 - Math.sin(time * typingSpeed + 1) * 0.03;
+
+        // Subtle Head Turn
+        head.rotation.y = Math.sin(time * 0.8 + idx) * 0.15;
+
+        // Project 3D Heads to 2D Screen Overlays
         head.getWorldPosition(tempV);
-        tempV.y += 0.35;
+        tempV.y += 0.38;
         tempV.project(camera);
 
         if (tempV.z > 1) {
