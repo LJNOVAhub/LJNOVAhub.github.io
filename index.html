@@ -3,647 +3,429 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>LJNOVA HQ | 3D Virtual Office</title>
-  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <title>LJNOVA — Virtual AI Corporate HQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root {
       --gold: #f59e0b;
+      --gold-dark: #d97706;
       --blue: #38bdf8;
-      --panel-bg: rgba(10, 16, 32, 0.92);
-      --border: rgba(255, 255, 255, 0.12);
+      --blue-dark: #0284c7;
+      --bg: #070c1b;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --card-border: rgba(56, 189, 248, 0.2);
       --text: #f8fafc;
+      --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Readex Pro', sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #050814; color: var(--text); position: fixed; inset: 0; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
 
-    /* Fullscreen 3D Canvas - No black bars, edge-to-edge */
-    #canvas3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; outline: none; }
+    /* Top Control Bar */
+    header { background: #0b132b; border-bottom: 1.5px solid var(--card-border); padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+    .brand { font-size: 1.15rem; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .brand span { color: var(--gold); font-size: 0.72rem; background: rgba(245, 158, 11, 0.15); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3); }
 
-    /* Top Stats Bar (Clean & Floating) */
-    .top-bar { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 20; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-    .brand-box { background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 12px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; pointer-events: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
-    .brand-box b { font-size: 0.95rem; font-weight: 900; color: #fff; }
-    .brand-box span { color: var(--gold); font-size: 0.7rem; background: rgba(245,158,11,0.15); padding: 2px 6px; border-radius: 4px; }
+    .kpi-bar { display: flex; align-items: center; gap: 10px; }
+    .kpi-pill { background: rgba(30, 41, 59, 0.7); border: 1px solid var(--card-border); border-radius: 10px; padding: 5px 10px; font-size: 0.78rem; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; gap: 5px; }
+    .kpi-pill b { color: var(--gold); }
+    .view-toggle { background: var(--blue-dark); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.78rem; cursor: pointer; transition: 0.2s; }
+
+    /* Main Container */
+    .hq-container { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 18px; }
+
+    /* War Room & Executive Suite */
+    .warroom-suite { background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 58, 138, 0.3) 100%); border: 1.5px solid rgba(56, 189, 248, 0.4); border-radius: 18px; padding: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6); position: relative; overflow: hidden; }
+    .suite-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .suite-title { font-size: 0.95rem; font-weight: 900; color: var(--blue); display: flex; align-items: center; gap: 6px; }
+    .pulse-live { width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 10px #10b981; animation: livePulse 1.5s infinite; }
+    @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(1.3); } }
+
+    .exec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .exec-card { background: rgba(15, 23, 42, 0.85); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 12px; transition: 0.2s; }
+    .exec-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .exec-avatar { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--gold); background: #0f172a; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; box-shadow: 0 0 12px rgba(245, 158, 11, 0.3); }
+    .exec-info h4 { font-size: 0.85rem; font-weight: 800; color: #fff; }
+    .exec-info p { font-size: 0.7rem; color: var(--muted); }
+    .exec-status { font-size: 0.68rem; color: #34d399; font-weight: 700; margin-top: 2px; }
+
+    /* Department Sections (Grid of Pods) */
+    .dept-title { font-size: 0.9rem; font-weight: 900; color: #fff; margin: 10px 0 6px; display: flex; align-items: center; gap: 8px; }
+    .pods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+
+    .pod-station { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; position: relative; transition: 0.2s; cursor: pointer; }
+    .pod-station:hover { border-color: var(--blue); box-shadow: 0 4px 15px rgba(56, 189, 248, 0.2); }
+    .pod-top { display: flex; justify-content: space-between; align-items: center; }
+    .pod-avatar { width: 34px; height: 34px; border-radius: 50%; background: #1e293b; border: 1.5px solid var(--blue); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .pod-state-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+
+    .pod-name { font-size: 0.8rem; font-weight: 800; color: #fff; }
+    .pod-role { font-size: 0.68rem; color: var(--muted); line-height: 1.2; }
+    .screen-indicator { background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 4px; padding: 3px 6px; font-size: 0.62rem; color: #38bdf8; font-family: 'Share Tech Mono', monospace; text-align: center; margin-top: 4px; }
+
+    /* Bottom Command Dock & WhatsApp */
+    .command-dock { position: sticky; bottom: 0; background: rgba(11, 19, 43, 0.95); border-top: 1.5px solid var(--card-border); padding: 10px 18px; backdrop-filter: blur(14px); z-index: 100; box-shadow: 0 -5px 25px rgba(0,0,0,0.6); }
+    .dock-content { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
     
-    .stats-pills { display: flex; gap: 6px; pointer-events: auto; }
-    .stat-pill { background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; font-size: 0.7rem; font-weight: 700; color: #cbd5e1; }
-    .stat-pill b { color: var(--gold); }
+    .ceo-live-feed { font-size: 0.78rem; color: #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .feed-left { display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-    /* Toggle Sidebar Button */
-    .btn-menu { background: var(--panel-bg); border: 1px solid var(--border); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; cursor: pointer; pointer-events: auto; display: flex; align-items: center; gap: 4px; }
+    .cmd-actions { display: flex; gap: 8px; }
+    .cmd-input { flex: 1; background: #0f172a; border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; color: #fff; outline: none; }
+    .cmd-input:focus { border-color: var(--blue); }
 
-    /* Collapsible Right Sidebar Menu (Kimitly Style) */
-    .sidebar { position: absolute; top: 0; right: 0; bottom: 0; width: min(280px, 80vw); background: rgba(8, 14, 28, 0.96); backdrop-filter: blur(16px); border-left: 1px solid var(--border); z-index: 50; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s ease; box-shadow: -10px 0 30px rgba(0,0,0,0.8); }
-    .sidebar.open { transform: translateX(0); }
-    
-    .sidebar-head { padding: 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .sidebar-head h3 { font-size: 0.9rem; font-weight: 800; color: #fff; }
-    .btn-close-side { background: none; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer; }
+    .btn-exec { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); color: #000; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 900; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+    .btn-wa-bridge { background: #25d366; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; }
 
-    .menu-items { flex: 1; overflow-y: auto; padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; }
-    .m-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; color: #cbd5e1; cursor: pointer; transition: 0.2s; }
-    .m-item:hover, .m-item.active { background: rgba(56, 189, 248, 0.15); color: #fff; }
-    .m-tag { font-size: 0.65rem; background: #0284c7; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 800; }
-    .m-tag.green { background: #059669; }
-
-    .sidebar-foot { padding: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
-    .btn-wa-side { background: #25d366; color: white; border: none; border-radius: 8px; padding: 9px; font-size: 0.78rem; font-weight: 800; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
-
-    /* Bottom Presidential Control Dock */
-    .bottom-dock { position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 20; display: flex; flex-direction: column; gap: 6px; max-width: 600px; margin: auto; }
-    
-    .feed-bar { background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; font-size: 0.72rem; color: #94a3b8; display: flex; align-items: center; gap: 8px; }
-    .live-dot { width: 7px; height: 7px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981; animation: blink 1.5s infinite; flex-shrink: 0; }
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-    .input-row { display: flex; gap: 6px; background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 12px; padding: 5px; }
-    .input-row input { flex: 1; background: transparent; border: none; outline: none; padding: 7px 10px; color: #fff; font-size: 0.82rem; font-weight: 500; }
-    .input-row input::placeholder { color: #64748b; font-size: 0.75rem; }
-    .btn-send { background: linear-gradient(135deg, var(--gold) 0%, #d97706 100%); color: #000; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
-
-    /* 3D Overlays */
-    #overlaysContainer { position: absolute; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
-    .agent-overlay { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; transition: opacity 0.2s; will-change: transform; }
-    .agent-badge { background: rgba(8, 14, 28, 0.95); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 2px 6px; font-size: 0.58rem; font-weight: 800; color: #fff; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.8); }
-    .agent-badge.ceo { border-color: var(--gold); color: var(--gold); }
+    /* Settings Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; backdrop-filter: blur(5px); justify-content: center; align-items: center; padding: 15px; }
+    .modal-box { background: #0b132b; border: 1.5px solid var(--card-border); border-radius: 16px; padding: 20px; width: 100%; max-width: 440px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+    .modal-box h3 { font-size: 1.1rem; color: #fff; margin-bottom: 12px; }
+    .modal-box label { font-size: 0.8rem; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 4px; }
+    .modal-box input { width: 100%; padding: 10px; background: #0f172a; border: 1px solid var(--card-border); border-radius: 8px; color: #fff; margin-bottom: 12px; }
+    .btn-save-key { width: 100%; background: var(--blue-dark); color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
 
-  <!-- Top Floating HUD -->
-  <div class="top-bar">
-    <div class="brand-box">
-      <b>⚡ LJNOVA</b>
-      <span>HQ 3D</span>
+  <!-- Top Header -->
+  <header>
+    <div class="brand">
+      ⚡ LJNOVA <span>HQ OS</span>
     </div>
 
-    <div class="stats-pills">
-      <div class="stat-pill">👥 <b>36</b> وكيل</div>
-      <div class="stat-pill">💰 <b>$49k</b></div>
-      <button class="btn-menu" onclick="toggleSidebar()">☰ نظام الشركة</button>
+    <div class="kpi-bar">
+      <div class="kpi-pill">👥 <b>36/36</b> وكيل نشط</div>
+      <div class="kpi-pill">💰 <b>$49,494</b></div>
+      <button class="view-toggle" onclick="openSettings()">⚙️ Google AI API</button>
+    </div>
+  </header>
+
+  <!-- Main Corporate Workspaces -->
+  <main class="hq-container" id="mainContainer">
+
+    <!-- 1. Central Executive Boardroom (WAR ROOM) -->
+    <section class="warroom-suite">
+      <div class="suite-header">
+        <div class="suite-title">
+          <div class="pulse-live"></div>
+          👑 قاعة القيادة والاجتماعات الاستراتيجية (EXECUTIVE WAR ROOM)
+        </div>
+        <span style="font-size:0.7rem; color:var(--gold); font-weight:800;">جاهزية تامة 100%</span>
+      </div>
+
+      <div class="exec-grid">
+        <div class="exec-card" onclick="quickOrder('عمر')">
+          <div class="exec-avatar">👑</div>
+          <div class="exec-info">
+            <h4>عمر / NOVA</h4>
+            <p>الرئيس التنفيذي (CEO)</p>
+            <div class="exec-status">🟢 متصل ومستعد للأوامر الرئاسية</div>
+          </div>
+        </div>
+
+        <div class="exec-card" onclick="quickOrder('المحامي')">
+          <div class="exec-avatar" style="border-color:var(--blue);">⚖️</div>
+          <div class="exec-info">
+            <h4>الأستاذ القانوني (الوكيل 36)</h4>
+            <p>محامي الشركة وحماية الملكية</p>
+            <div class="exec-status">🟢 حماية العقود و CNDP نشطة</div>
+          </div>
+        </div>
+
+        <div class="exec-card" onclick="quickOrder('يوسف')">
+          <div class="exec-avatar" style="border-color:#a855f7;">🧐</div>
+          <div class="exec-info">
+            <h4>يوسف التازي</h4>
+            <p>المستشار الاستراتيجي</p>
+            <div class="exec-status">🟢 دراسة الأسواق والتوسع</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Tech & Cyber Department (6 Agents) -->
+    <section>
+      <div class="dept-title">💻 قطاع التكنولوجيا، البرمجة والأمن السيبراني:</div>
+      <div class="pods-grid">
+        <div class="pod-station" onclick="quickOrder('أمين')">
+          <div class="pod-top"><div class="pod-avatar">💻</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">أمين / ATLAS</div>
+          <div class="pod-role">مهندس البرمجة والتطبيقات</div>
+          <div class="screen-indicator">CODE: Dofily v1.0 OK</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('كريم')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#ef4444;">🛡️</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">كريم</div>
+          <div class="pod-role">خبير الأمن السيبراني</div>
+          <div class="screen-indicator">FIREWALL: PROTECTED</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('ياسين')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#8b5cf6;">⚡</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">ياسين</div>
+          <div class="pod-role">وكيل الأتمتة والـ AI</div>
+          <div class="screen-indicator">WORKFLOW: AUTO 100%</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('سارة')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#06b6d4;">📱</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">سارة بناني</div>
+          <div class="pod-role">مطورة واجهات Flutter/PWA</div>
+          <div class="screen-indicator">BUILD: APK / AAB OK</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('هشام')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#f59e0b;">🪙</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">هشام</div>
+          <div class="pod-role">العقود الذكية والكريبتو</div>
+          <div class="screen-indicator">BLOCKCHAIN: VERIFIED</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('نبيل')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#ec4899;">🎙️</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">نبيل</div>
+          <div class="pod-role">الذكاء الاصطناعي الصوتي</div>
+          <div class="screen-indicator">VOICE AI: READY</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Commercial & Sales Department (6 Agents) -->
+    <section>
+      <div class="dept-title">💰 قطاع التجارة، المبيعات و COD:</div>
+      <div class="pods-grid">
+        <div class="pod-station" onclick="quickOrder('إيمان')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#10b981;">💬</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">إيمان / LYRA</div>
+          <div class="pod-role">وكيلة البيع والـ Closing</div>
+          <div class="screen-indicator">WHATSAPP: 18 DEALS</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('مهدي')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#f97316;">📦</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">مهدي</div>
+          <div class="pod-role">وكيل COD فالمغرب</div>
+          <div class="screen-indicator">LIVRAISON: 94% LIVRÉ</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('أيوب')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#eab308;">🛒</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">أيوب</div>
+          <div class="pod-role">وكيل الأفيلييت AliExpress</div>
+          <div class="screen-indicator">COMMISSION: ACTIVE</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('حمزة')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#6366f1;">🌍</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">حمزة</div>
+          <div class="pod-role">أمازون وعلي بابا الدولي</div>
+          <div class="screen-indicator">GLOBAL: FBA READY</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('سلمى')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#14b8a6;">🤝</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">سلمى</div>
+          <div class="pod-role">خدمة الزبناء والدعم</div>
+          <div class="screen-indicator">SUPPORT: 100% SATISFACTION</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('أنور')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#f43f5e;">🛍️</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">أنور</div>
+          <div class="pod-role">TikTok Shop Automation</div>
+          <div class="screen-indicator">TIKTOK: VIRAL SHOP</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Media & Design Studio (6 Agents) -->
+    <section>
+      <div class="dept-title">🎨 ستوديو التصميم، الميديا وصناعة المحتوى:</div>
+      <div class="pods-grid">
+        <div class="pod-station" onclick="quickOrder('ريم')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#ec4899;">🎨</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">ريم / ZENO</div>
+          <div class="pod-role">وكيلة التصميم و UI/UX</div>
+          <div class="screen-indicator">DESIGN: 3D ICON MASTER</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('خديجة')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#8b5cf6;">🎬</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">خديجة</div>
+          <div class="pod-role">سكريبتات TikTok و Reels</div>
+          <div class="screen-indicator">SCRIPTS: DARIJA HOOKS</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('ياسمين')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#06b6d4;">📹</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">ياسمين</div>
+          <div class="pod-role">صانعة محتوى UGC واقعي</div>
+          <div class="screen-indicator">VIDEO: ADS CONVERTING</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('نادية')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#10b981;">📱</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">نادية</div>
+          <div class="pod-role">إدارة وتنمية السوشيال ميديا</div>
+          <div class="screen-indicator">PAGE: ORGANIC GROWTH</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('عادل')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#f59e0b;">📢</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">عادل</div>
+          <div class="pod-role">العلاقات العامة PR</div>
+          <div class="screen-indicator">PR: BRAND AUTHORITY</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('غيثة')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#38bdf8;">📚</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">غيثة</div>
+          <div class="pod-role">الكتب والمنتجات الرقمية</div>
+          <div class="screen-indicator">E-BOOKS: AUTO-SALES</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Intelligence, Real Estate & Specialized Projects (Remaining Agents) -->
+    <section style="margin-bottom: 20px;">
+      <div class="dept-title">🏛️ العقار، الاستخبارات التنافسية والمشاريع المتخصصة:</div>
+      <div class="pods-grid">
+        <div class="pod-station" onclick="quickOrder('طارق')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#10b981;">🏢</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">طارق</div>
+          <div class="pod-role">وكيل العقار وكراء السيارات</div>
+          <div class="screen-indicator">SEMSAR: ACTIVE DEALS</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('زكريا')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#38bdf8;">📊</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">زكريا / ORION</div>
+          <div class="pod-role">البحث والـ SEO فـ Google</div>
+          <div class="screen-indicator">GOOGLE: INDEXING MONITORED</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('منير')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#f59e0b;">🕵️</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">منير</div>
+          <div class="pod-role">التجسس القانوني على المنافسين</div>
+          <div class="screen-indicator">INTEL: MARKETS TRACKED</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('أنس')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#8b5cf6;">💼</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">أنس</div>
+          <div class="pod-role">بيع الخدمات بلا رأس مال</div>
+          <div class="screen-indicator">DROP-SERVICE: HIGH TICKET</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('صوفيا')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#ec4899;">✈️</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">صوفيا</div>
+          <div class="pod-role">وكيلة السياحة والرحلات</div>
+          <div class="screen-indicator">MOROCCO: PACKAGES READY</div>
+        </div>
+        <div class="pod-station" onclick="quickOrder('يونس')">
+          <div class="pod-top"><div class="pod-avatar" style="border-color:#06b6d4;">💪</div><div class="pod-state-dot"></div></div>
+          <div class="pod-name">يونس</div>
+          <div class="pod-role">وكيل الصحة واللياقة</div>
+          <div class="screen-indicator">FITNESS: SAAS ENGINE</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Command Dock & Direct WhatsApp Bridge -->
+  <footer class="command-dock">
+    <div class="dock-content">
+      <div class="ceo-live-feed">
+        <div class="feed-left">
+          <span style="color:var(--gold); font-weight:800;">👑 البوس (NOVA CEO):</span>
+          <span id="feedText">المقر فـ كامل الجاهزية يا سعادة الرئيس! الـ 36 وكيلاً حاضرين فـ مكاتبهم. كتب ليا أي أمر باش نوزعو فـ الحين!</span>
+        </div>
+        <span style="font-size:0.7rem; color:var(--blue); font-weight:700;">🟢 LIVE DISPATCH</span>
+      </div>
+
+      <div class="cmd-actions">
+        <input type="text" id="cmdInput" class="cmd-input" placeholder="أمر مباشر للمدير التنفيذي (مثال: برمج أداة، فحص قانوني، بيع فـ كازا، اجتماع...)" onkeydown="if(event.key==='Enter') executeOrder()">
+        <button class="btn-exec" onclick="executeOrder()">إصدار الأمر ⚡</button>
+        <a id="waBridgeBtn" href="https://wa.me/?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%8A%D8%A7%20%D8%A7%D9%84%D8%A8%D9%88%D8%B3%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%A3%D9%85%D8%B1%20%D8%AC%D8%AF%D9%8A%D8%AF%20%D9%84%D9%84%D8%B4%D8%B1%D9%83%D8%A9%3A%20" target="_blank" class="btn-wa-bridge">
+          💬 WhatsApp
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Google AI Studio Key Settings Modal -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-box">
+      <h3>⚙️ إعدادات Google AI Studio (Gemini API)</h3>
+      <label>مفتاح API الخاص بك من Google AI Studio:</label>
+      <input type="password" id="geminiKeyInput" placeholder="AIzaSy...">
+      <p style="font-size:0.7rem; color:var(--muted); margin-bottom:12px;">المفتاح كيتخزن فقط فـ متصفحك المحلي (LocalStorage). إذا خليتيه فارغ، السيستيم كيخدم بـ وضع المحاكاة الذكي DEMO.</p>
+      <button class="btn-save-key" onclick="saveGeminiKey()">حفظ المفتاح وتفعيل الذكاء المباشر ✅</button>
+      <button style="width:100%; background:none; border:none; color:var(--muted); font-size:0.75rem; cursor:pointer; margin-top:8px;" onclick="closeSettings()">إغلاق النافذة</button>
     </div>
   </div>
-
-  <!-- Collapsible Sidebar Menu (Kimitly Style) -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-head">
-      <h3>🏛️ نظام شركة LJNOVA</h3>
-      <button class="btn-close-side" onclick="toggleSidebar()">✕</button>
-    </div>
-
-    <div class="menu-items">
-      <div class="m-item active" onclick="flyCamera('ceo')">
-        <span>👑 مكتب المدير العام (NOVA)</span>
-        <span class="m-tag">القيادة</span>
-      </div>
-      <div class="m-item" onclick="flyCamera('warroom')">
-        <span>🛡️ قاعة الاجتماعات (WAR ROOM)</span>
-        <span class="m-tag green">14 مقعد</span>
-      </div>
-      <div class="m-item" onclick="flyCamera('lawyer')">
-        <span>⚖️ الشؤون القانونية (الوكيل 36)</span>
-        <span class="m-tag">محامي</span>
-      </div>
-      <div class="m-item" onclick="flyCamera('tech')">
-        <span>💻 قطاع البرمجة والتطبيقات</span>
-        <span class="m-tag">Dev</span>
-      </div>
-      <div class="m-item" onclick="flyCamera('sales')">
-        <span>📦 مبيعات COD والتجارة</span>
-        <span class="m-tag">Sales</span>
-      </div>
-      <div class="m-item" onclick="flyCamera('media')">
-        <span>🎨 ستوديو التصميم والميديا</span>
-      </div>
-      <div class="m-item" onclick="flyCamera('lounge')">
-        <span>☕ استراحة القهوة</span>
-      </div>
-      <div class="m-item" onclick="flyCamera('top')">
-        <span>📐 نظرة شاملة للمقر كاملاً</span>
-      </div>
-      <div class="m-item" onclick="window.open('https://ljnovahub.github.io/dofily/', '_blank')">
-        <span>📄 نظام Dofily Pro</span>
-        <span class="m-tag green">شغال</span>
-      </div>
-      <div class="m-item" onclick="window.open('https://ljnovahub.github.io/semsar/', '_blank')">
-        <span>🏢 منصة Semsar سمسار</span>
-        <span class="m-tag green">شغال</span>
-      </div>
-    </div>
-
-    <div class="sidebar-foot">
-      <button class="m-item" style="background:#1e293b; justify-content:center;" onclick="toggleDayNight()">
-        <span id="dnIcon">🌙</span> وضع المكتب (ليل / نهار)
-      </button>
-      <a href="https://wa.me/?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%8A%D8%A7%20%D8%A7%D9%84%D8%A8%D9%88%D8%B3" target="_blank" class="btn-wa-side">
-        💬 الخط المباشر فـ WhatsApp
-      </a>
-    </div>
-  </aside>
-
-  <!-- Fullscreen 3D Canvas -->
-  <canvas id="canvas3d"></canvas>
-
-  <!-- 3D Billboard Overlays -->
-  <div id="overlaysContainer"></div>
-
-  <!-- Bottom Presidential Dock -->
-  <div class="bottom-dock">
-    <div class="feed-bar">
-      <div class="live-dot"></div>
-      <div id="feedText">المقر التنفيذي 3D مباشر: المكاتب تعمل، النوافذ تطل على المدينة، والوكلاء في الخدمة.</div>
-    </div>
-    <div class="input-row">
-      <input type="text" id="cmdInput" placeholder="أمر مباشر للرئيس التنفيذي (قهوة، اجتماع، برمجة، تصميم...)" onkeydown="if(event.key==='Enter') sendOrder()">
-      <button class="btn-send" onclick="sendOrder()">إصدار الأمر</button>
-    </div>
-  </div>
-
-  <!-- Standalone Three.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <script>
-    // --- 1. Fullscreen Responsive Three.js Setup ---
-    const canvas = document.getElementById('canvas3d');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050814);
-    scene.fog = new THREE.FogExp2(0x050814, 0.015);
-
-    // Dynamic FOV for Mobile Portrait: Auto-expands FOV so the whole office fits on vertical phones!
-    const isMobilePortrait = () => window.innerHeight > window.innerWidth;
-    const getFov = () => isMobilePortrait() ? 65 : 40;
-
-    const camera = new THREE.PerspectiveCamera(getFov(), window.innerWidth / window.innerHeight, 0.5, 120);
-
-    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-    // --- 2. Live Glowing Computer Screen Canvas ---
-    const screenC = document.createElement('canvas');
-    screenC.width = 256; screenC.height = 128;
-    const sCtx = screenC.getContext('2d');
-    const screenTex = new THREE.CanvasTexture(screenC);
-
-    let offset = 0;
-    function updateScreens() {
-      offset += 1.5;
-      sCtx.fillStyle = '#0a1428';
-      sCtx.fillRect(0, 0, 256, 128);
-      sCtx.fillStyle = '#38bdf8';
-      sCtx.font = 'bold 10px monospace';
-      sCtx.fillText('>> LJNOVA AI OS [36 AGENTS]', 8, 18 - (offset % 120));
-      sCtx.fillStyle = '#10b981';
-      sCtx.fillText('STATUS: ONLINE • 60 FPS', 8, 36 - (offset % 120));
-      sCtx.fillStyle = '#f59e0b';
-      sCtx.fillText('REVENUE: $49,494.00 (LIVE)', 8, 54 - (offset % 120));
-      sCtx.fillStyle = '#38bdf8';
-      sCtx.fillText('KIMITLY UPGRADE APPLIED', 8, 72 - (offset % 120));
-      sCtx.fillStyle = '#a855f7';
-      sCtx.fillText('LAWYER 36: FULL PROTECTION', 8, 90 - (offset % 120));
-      sCtx.fillText('>> EXECUTING DISPATCH...', 8, 108 - (offset % 120));
-      screenTex.needsUpdate = true;
+    // State & Gemini Key
+    let geminiApiKey = localStorage.getItem('ljn_gemini_key') || '';
+    if (geminiApiKey) {
+      document.getElementById('geminiKeyInput').value = geminiApiKey;
     }
 
-    // --- 3. Mobile & Desktop Native Orbit Camera ---
-    let isDragging = false, prevM = { x: 0, y: 0 };
-    let spherical = { radius: isMobilePortrait() ? 32 : 24, theta: -0.35, phi: Math.PI / 3.2 };
-    let target = new THREE.Vector3(0, 0.5, 0);
-
-    function updateCamera() {
-      spherical.phi = Math.max(0.12, Math.min(Math.PI / 2.05, spherical.phi));
-      spherical.radius = Math.max(6, Math.min(50, spherical.radius));
-      camera.position.x = target.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
-      camera.position.y = target.y + spherical.radius * Math.cos(spherical.phi);
-      camera.position.z = target.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
-      camera.lookAt(target);
-    }
-    updateCamera();
-
-    canvas.addEventListener('mousedown', e => { isDragging = true; prevM = { x: e.clientX, y: e.clientY }; });
-    window.addEventListener('mouseup', () => isDragging = false);
-    window.addEventListener('mousemove', e => {
-      if (!isDragging) return;
-      spherical.theta -= (e.clientX - prevM.x) * 0.0055;
-      spherical.phi -= (e.clientY - prevM.y) * 0.0055;
-      updateCamera();
-      prevM = { x: e.clientX, y: e.clientY };
-    });
-
-    canvas.addEventListener('touchstart', e => {
-      if (e.touches.length === 1) { isDragging = true; prevM = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }
-    }, { passive: true });
-    window.addEventListener('touchend', () => isDragging = false);
-    window.addEventListener('touchmove', e => {
-      if (!isDragging || e.touches.length !== 1) return;
-      spherical.theta -= (e.touches[0].clientX - prevM.x) * 0.0055;
-      spherical.phi -= (e.touches[0].clientY - prevM.y) * 0.0055;
-      updateCamera();
-      prevM = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }, { passive: true });
-
-    window.addEventListener('wheel', e => {
-      spherical.radius += e.deltaY * 0.025;
-      updateCamera();
-    }, { passive: true });
-
-    // --- 4. Lighting ---
-    const amb = new THREE.AmbientLight(0xffffff, 0.55);
-    scene.add(amb);
-
-    const sun = new THREE.DirectionalLight(0xffedd5, 0.85);
-    sun.position.set(12, 22, 14);
-    sun.castShadow = true;
-    sun.shadow.mapSize.width = 2048;
-    sun.shadow.mapSize.height = 2048;
-    scene.add(sun);
-
-    let isNight = true;
-    function toggleDayNight() {
-      isNight = !isNight;
-      document.getElementById('dnIcon').innerText = isNight ? '🌙' : '☀️';
-      scene.background.setHex(isNight ? 0x050814 : 0x60a5fa);
-      scene.fog.color.setHex(isNight ? 0x050814 : 0x60a5fa);
-      amb.intensity = isNight ? 0.55 : 0.95;
-      sun.intensity = isNight ? 0.85 : 1.35;
+    function openSettings() { document.getElementById('settingsModal').style.display = 'flex'; }
+    function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+    function saveGeminiKey() {
+      const key = document.getElementById('geminiKeyInput').value.trim();
+      localStorage.setItem('ljn_gemini_key', key);
+      geminiApiKey = key;
+      closeSettings();
+      alert('✅ تم تفعيل واجهة Google AI Studio بنجاح!');
+      document.getElementById('feedText').innerText = 'تم ربط Google AI Studio API! الوكلاء دابا كيجاوبو بـ الذكاء الاصطناعي الحي.';
     }
 
-    // --- 5. Kimitly Architecture (Flooring, Walls, City Windows & Shelf) ---
-    // Outer Grey Floor Tile
-    const outerTile = new THREE.Mesh(
-      new THREE.PlaneGeometry(42, 34),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.1 })
-    );
-    outerTile.rotation.x = -Math.PI / 2;
-    outerTile.receiveShadow = true;
-    scene.add(outerTile);
-
-    // Inner Royal Blue Carpet (Exact Kimitly Signature)
-    const blueCarpet = new THREE.Mesh(
-      new THREE.PlaneGeometry(30, 22),
-      new THREE.MeshStandardMaterial({ color: 0x0f2552, roughness: 0.85 })
-    );
-    blueCarpet.rotation.x = -Math.PI / 2;
-    blueCarpet.position.set(0, 0.02, 0);
-    blueCarpet.receiveShadow = true;
-    scene.add(blueCarpet);
-
-    // Back Wall
-    const backWall = new THREE.Mesh(
-      new THREE.BoxGeometry(42, 8, 0.3),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 })
-    );
-    backWall.position.set(0, 4, -17);
-    scene.add(backWall);
-
-    // 2 Night City Skyline Windows (Kimitly Windows)
-    function makeCityWindow(x) {
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(7, 3.8, 0.1), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-      frame.position.set(x, 4.4, -16.8);
-      scene.add(frame);
-
-      const glass = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 3.4), new THREE.MeshBasicMaterial({ color: 0x1e3a8a }));
-      glass.position.set(x, 4.4, -16.74);
-      scene.add(glass);
-    }
-    makeCityWindow(-12);
-    makeCityWindow(12);
-
-    // Bookshelf with colorful books (Kimitly Bookshelf)
-    const shelf = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.8, 0.6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-    shelf.position.set(-5, 2.2, -16.6);
-    scene.add(shelf);
-
-    // Modern Glass Partitions (Bureaux vitrés)
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, roughness: 0.1, transmission: 0.6 });
-    function makeGlassWall(w, h, x, z, rotY = 0) {
-      const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), glassMat);
-      g.position.set(x, h / 2, z);
-      g.rotation.y = rotY;
-      scene.add(g);
-    }
-    makeGlassWall(13, 2.5, 0, -5.2);
-    makeGlassWall(6, 2.5, -6.5, -8.2, Math.PI / 2);
-
-    // Circular Boardroom Table
-    const warTable = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 0.15, 32), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.3, roughness: 0.3 }));
-    warTable.position.set(0, 1.05, -8.5);
-    scene.add(warTable);
-
-    const tableRing = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.2, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
-    tableRing.rotation.x = -Math.PI / 2;
-    tableRing.position.set(0, 1.14, -8.5);
-    scene.add(tableRing);
-
-    // Coffee Lounge Sofa
-    const sofa = new THREE.Mesh(new THREE.BoxGeometry(5, 0.65, 1.4), new THREE.MeshStandardMaterial({ color: 0x3730a3, roughness: 0.8 }));
-    sofa.position.set(0, 0.35, 9.5);
-    scene.add(sofa);
-
-    // Ficus Plants in White Ceramic Pots (Kimitly Plants)
-    function makePlant(x, z) {
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.25, 0.75, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-      pot.position.set(x, 0.38, z);
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.65, 12, 12), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.6 }));
-      leaf.scale.set(1, 1.35, 1);
-      leaf.position.set(x, 1.05, z);
-      scene.add(pot);
-      scene.add(leaf);
-    }
-    makePlant(-15, -13); makePlant(15, -13); makePlant(-13, 10); makePlant(13, 10);
-    makePlant(6.5, -5.5);
-
-    // --- 6. White Desks with Lamps & Glowing Monitors (Kimitly Workstations) ---
-    const deskWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 });
-    const screenMat = new THREE.MeshBasicMaterial({ map: screenTex });
-    const lampGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-
-    function createWorkstation(x, z, rotY = 0) {
-      const g = new THREE.Group();
-      // Desk Top
-      const top = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.08, 1.1), deskWhite);
-      top.position.y = 1.05;
-      top.castShadow = true;
-      g.add(top);
-
-      // Frame Legs
-      const legGeo = new THREE.BoxGeometry(0.05, 1.05, 0.05);
-      const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-      [[-1, -0.45], [1, -0.45], [-1, 0.45], [1, 0.45]].forEach(([lx, lz]) => {
-        const leg = new THREE.Mesh(legGeo, legMat);
-        leg.position.set(lx, 0.52, lz);
-        g.add(leg);
-      });
-
-      // Monitor
-      const monFrame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.62, 0.04), legMat);
-      monFrame.position.set(0, 1.52, -0.25);
-      g.add(monFrame);
-
-      const monDisplay = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 0.56), screenMat);
-      monDisplay.position.set(0, 1.52, -0.22);
-      g.add(monDisplay);
-
-      // Desk Lamp (Kimitly Signature Lamp)
-      const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02), legMat);
-      lampBase.position.set(-0.88, 1.1, -0.2);
-      g.add(lampBase);
-      const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.16, 12), lampGlow);
-      lampShade.position.set(-0.88, 1.35, -0.15);
-      lampShade.rotation.x = Math.PI / 4;
-      g.add(lampShade);
-
-      // Warm PointLight pool on desk
-      const pLight = new THREE.PointLight(0xfef08a, 0.65, 5);
-      pLight.position.set(x - 0.88, 1.35, z - 0.15);
-      scene.add(pLight);
-
-      // Keyboard
-      const kb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.015, 0.2), new THREE.MeshBasicMaterial({ color: 0x1e293b }));
-      kb.position.set(0, 1.1, 0.15);
-      g.add(kb);
-
-      g.position.set(x, 0, z);
-      g.rotation.y = rotY;
-      scene.add(g);
+    function quickOrder(agentName) {
+      document.getElementById('cmdInput').value = `أمر عاجل لـ ${agentName}: `;
+      document.getElementById('cmdInput').focus();
     }
 
-    // Workstation Pods Placement
-    const podLayout = [
-      { x: -6.5, z: -1.5, rot: 0 },
-      { x: -6.5, z: 2.5, rot: 0 },
-      { x: -6.5, z: 6.5, rot: 0 },
-      { x: 0, z: -0.5, rot: Math.PI },
-      { x: 0, z: 3.5, rot: Math.PI },
-      { x: 6.5, z: -1.5, rot: 0 },
-      { x: 6.5, z: 2.5, rot: 0 },
-      { x: 6.5, z: 6.5, rot: 0 }
-    ];
-    podLayout.forEach(p => createWorkstation(p.x, p.z, p.rot));
-
-    // --- 7. Quasi-Human Realistic 3D Agents (with suits, hair, animation) ---
-    const agentsList = [
-      { id: 'ceo', name: 'عمر / NOVA', role: 'الرئيس التنفيذي', emoji: '👑', x: 0, z: -7, rot: Math.PI, skin: 0xfbd38d, shirt: 0x0f172a, isCeo: true },
-      { id: 'lawyer', name: 'المحامي (36)', role: 'محامي الشركة', emoji: '⚖️', x: 2, z: -8.5, rot: Math.PI + 0.8, skin: 0xf6ad55, shirt: 0x1e293b },
-      { id: 'strat', name: 'المستشار', role: 'استراتيجي', emoji: '🧐', x: -2, z: -8.5, rot: Math.PI - 0.8, skin: 0xfbd38d, shirt: 0x334155 },
-
-      // Dev Wing (Left)
-      { id: 'coder', name: 'أمين', role: 'وكيل البرمجة', emoji: '💻', x: -6.5, z: -2.3, rot: Math.PI, skin: 0xfbd38d, shirt: 0x2563eb },
-      { id: 'sec', name: 'كريم', role: 'الأمن السيبراني', emoji: '🛡️', x: -6.5, z: 1.7, rot: Math.PI, skin: 0xed8936, shirt: 0xdc2626 },
-      { id: 'auto', name: 'ياسين', role: 'وكيل الأتمتة', emoji: '⚡', x: -6.5, z: 5.7, rot: Math.PI, skin: 0xfbd38d, shirt: 0x7c3aed },
-
-      // Middle Row
-      { id: 'hr', name: 'هاجر', role: 'الموارد البشرية', emoji: '💼', x: 0, z: 0.3, rot: 0, skin: 0xfbb6ce, shirt: 0x0284c7 },
-      { id: 'finance', name: 'نادية', role: 'المالية', emoji: '💰', x: 0, z: 4.3, rot: 0, skin: 0xfbd38d, shirt: 0x059669 },
-
-      // Right Wing (Sales & Design)
-      { id: 'designer', name: 'ريم', role: 'التصميم', emoji: '🎨', x: 6.5, z: -2.3, rot: Math.PI, skin: 0xfbb6ce, shirt: 0xec4899 },
-      { id: 'sales', name: 'إيمان', role: 'البيع فالواتساب', emoji: '💬', x: 6.5, z: 1.7, rot: Math.PI, skin: 0xfbd38d, shirt: 0x10b981 },
-      { id: 'cod', name: 'مهدي', role: 'تجارة COD', emoji: '📦', x: 6.5, z: 5.7, rot: Math.PI, skin: 0xdd6b20, shirt: 0xd97706 }
-    ];
-
-    const agentMeshes = [];
-    const overlaysContainer = document.getElementById('overlaysContainer');
-
-    agentsList.forEach(data => {
-      const g = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({ color: data.skin, roughness: 0.5 });
-      const shirtMat = new THREE.MeshStandardMaterial({ color: data.shirt, roughness: 0.6 });
-
-      // Torso
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.75, 0.4), shirtMat);
-      body.position.y = 1.05;
-      g.add(body);
-
-      // Head & Hair
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), skinMat);
-      head.position.y = 1.58;
-      g.add(head);
-
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-      hair.position.y = 1.62;
-      g.add(hair);
-
-      // Arms
-      const armGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.52);
-      const lArm = new THREE.Mesh(armGeo, shirtMat);
-      lArm.position.set(-0.36, 1.05, 0.15);
-      g.add(lArm);
-
-      const rArm = new THREE.Mesh(armGeo, shirtMat);
-      rArm.position.set(0.36, 1.05, 0.15);
-      g.add(rArm);
-
-      // Ergonomic Swivel Chair
-      const chairMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-      const chairSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.08), chairMat);
-      chairSeat.position.y = 0.65;
-      g.add(chairSeat);
-      const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.8, 0.08), chairMat);
-      chairBack.position.set(0, 1.1, -0.3);
-      g.add(chairBack);
-
-      g.position.set(data.x, 0, data.z);
-      g.rotation.y = data.rot;
-      scene.add(g);
-
-      // Floating 2D Billboard
-      const overlay = document.createElement('div');
-      overlay.className = 'agent-overlay';
-      overlay.id = `overlay-${data.id}`;
-      overlay.innerHTML = `
-        <div class="agent-badge ${data.isCeo ? 'ceo' : ''}">${data.emoji} ${data.name}</div>
-      `;
-      overlaysContainer.appendChild(overlay);
-
-      agentMeshes.push({ data, group: g, head, body, lArm, rArm, overlay, baseY: 1.05 });
-    });
-
-    // --- 8. Walking Agent (Patrolling between Pods) ---
-    const walker = new THREE.Group();
-    const wBody = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.35), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
-    wBody.position.y = 1.25;
-    walker.add(wBody);
-    const wHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfbd38d }));
-    wHead.position.y = 1.78;
-    walker.add(wHead);
-    const wLegGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.75);
-    const wLegL = new THREE.Mesh(wLegGeo, new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-    wLegL.position.set(-0.16, 0.45, 0);
-    walker.add(wLegL);
-    const wLegR = new THREE.Mesh(wLegGeo, new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-    wLegR.position.set(0.16, 0.45, 0);
-    walker.add(wLegR);
-    scene.add(walker);
-
-    let walkTime = 0;
-    function animatePatrol() {
-      walkTime += 0.022;
-      walker.position.x = Math.sin(walkTime * 0.5) * 4.5;
-      walker.position.z = Math.cos(walkTime * 0.5) * 3.5;
-      walker.rotation.y = -walkTime * 0.5 + Math.PI / 2;
-      wLegL.rotation.x = Math.sin(walkTime * 5) * 0.45;
-      wLegR.rotation.x = -Math.sin(walkTime * 5) * 0.45;
-    }
-
-    // --- 9. Camera Flight Controls ---
-    function flyCamera(loc) {
-      if (window.innerWidth <= 900) toggleSidebar(); // Close sidebar on mobile
-      if (loc === 'ceo') animateCamera(10, 0, Math.PI / 3.8, 0, 1.2, -7);
-      else if (loc === 'warroom') animateCamera(12, 0, Math.PI / 3.6, 0, 1.1, -8.5);
-      else if (loc === 'lawyer') animateCamera(8, 0.6, Math.PI / 3.8, 2, 1.2, -8.5);
-      else if (loc === 'tech') animateCamera(13, -Math.PI / 3, Math.PI / 3.5, -6.5, 1.2, 1.5);
-      else if (loc === 'sales') animateCamera(13, Math.PI / 3, Math.PI / 3.5, 6.5, 1.2, 1.5);
-      else if (loc === 'media') animateCamera(10, Math.PI / 3.2, Math.PI / 3.6, 6.5, 1.2, -2);
-      else if (loc === 'lounge') animateCamera(11, Math.PI, Math.PI / 3.4, 0, 1, 9.5);
-      else animateCamera(isMobilePortrait() ? 32 : 24, -0.35, Math.PI / 3.2, 0, 0.5, 0);
-    }
-
-    function animateCamera(rad, th, ph, tx, ty, tz) {
-      const sRad = spherical.radius, sTh = spherical.theta, sPh = spherical.phi;
-      const sTarg = target.clone();
-      const eTarg = new THREE.Vector3(tx, ty, tz);
-      let t = 0;
-      function step() {
-        t += 0.055;
-        spherical.radius = THREE.MathUtils.lerp(sRad, rad, t);
-        spherical.theta = THREE.MathUtils.lerp(sTh, th, t);
-        spherical.phi = THREE.MathUtils.lerp(sPh, ph, t);
-        target.lerpVectors(sTarg, eTarg, t);
-        updateCamera();
-        if (t < 1) requestAnimationFrame(step);
-      }
-      step();
-    }
-
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('open');
-    }
-
-    // --- 10. Command Dispatcher ---
-    function sendOrder() {
+    async function executeOrder() {
       const input = document.getElementById('cmdInput');
       const order = input.value.trim();
       if (!order) return;
       input.value = '';
 
-      const lower = order.toLowerCase();
-      let feed = '';
+      // Update WhatsApp bridge link with latest command
+      const waUrl = `https://wa.me/?text=${encodeURIComponent('السلام عليكم يا البوس، هذا هو الأمر الجديد للرئيس: ' + order)}`;
+      document.getElementById('waBridgeBtn').href = waUrl;
 
-      if (lower.includes('كود') || lower.includes('برمج') || lower.includes('dofily') || lower.includes('تطبيق')) {
-        feed = 'أمر البرمجة استلمه أمين (وكيل البرمجة): كيطقطق فـ الكلافي والشاشات كتعرض الكود لايف!';
-        flyCamera('tech');
-      } else if (lower.includes('محامي') || lower.includes('قانون') || lower.includes('عقد')) {
-        feed = 'محامي الشركة (الوكيل 36) تحرك لدراسة البنود وتأمين مصالح LJNOVA!';
-        flyCamera('lawyer');
-      } else if (lower.includes('بيع') || lower.includes('فلوس') || lower.includes('واتساب') || lower.includes('cod')) {
-        feed = 'إيمان ومهدي أطلقو حملة المبيعات وتأكيد طلبيات COD المغرب!';
-        flyCamera('sales');
-      } else if (lower.includes('اجتماع') || lower.includes('war room')) {
-        feed = 'حالة استنفار! جميع الوكلاء فـ قاعة WAR ROOM للاجتماع مع سعادة الرئيس!';
-        flyCamera('warroom');
-      } else if (lower.includes('قهوة') || lower.includes('استراحة')) {
-        feed = 'أمر رئاسي بالاستراحة! جميع الوكلاء فـ صالون القهوة كيسترجعو النشاط!';
-        flyCamera('lounge');
-      } else {
-        feed = `استلمت أمرك يا سعادة الرئيس: "${order}". تم توجيهه للوكيل المعني فـ المقر!`;
-        flyCamera('ceo');
+      const feedEl = document.getElementById('feedText');
+      feedEl.innerText = `جاري المعالجة وتوزيع المهمة من NOVA CEO: "${order}"...`;
+
+      // Check if Gemini API Key is configured
+      if (geminiApiKey) {
+        try {
+          const sysPrompt = "أنت البوس (NOVA CEO) المدير العام لشركة LJNOVA المكونة من 36 وكيلاً ذكياً. أجب مول الشركة (سعادة الرئيس) بالدارجة المغربية بلهجة تنفيذية محترمة، ووزع المهمة على الوكيل المناسب من الـ 36 وكيلاً بدقة.";
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiApiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${sysPrompt}\n\nأمر الرئيس هو: ${order}` }] }]
+            })
+          });
+          const data = await res.json();
+          const reply = data.candidates[0].content.parts[0].text;
+          feedEl.innerHTML = `<strong>البوس:</strong> ${reply}`;
+          return;
+        } catch (e) {
+          console.warn("Gemini API Error, falling back to local engine", e);
+        }
       }
 
-      document.getElementById('feedText').innerText = `آخر حركة: ${feed}`;
-    }
-
-    // --- 11. Main 60 FPS Render Loop ---
-    let time = 0;
-    const tempV = new THREE.Vector3();
-
-    function renderLoop() {
-      requestAnimationFrame(renderLoop);
-      time += 0.05;
-
-      updateScreens();
-      animatePatrol();
-
-      // Animate Typing & Breathing for all Seated Agents
-      agentMeshes.forEach(({ head, body, lArm, rArm, overlay, baseY }, idx) => {
-        const breathe = Math.sin(time * 2 + idx) * 0.02;
-        body.position.y = baseY + breathe;
-        head.position.y = 1.58 + breathe;
-
-        const typing = 12 + (idx % 3) * 2;
-        lArm.rotation.x = Math.PI / 3.4 + Math.sin(time * typing) * 0.08;
-        rArm.rotation.x = Math.PI / 3.4 - Math.sin(time * typing + 1) * 0.08;
-
-        // Overlay Sync
-        head.getWorldPosition(tempV);
-        tempV.y += 0.35;
-        tempV.project(camera);
-
-        if (tempV.z > 1) {
-          overlay.style.opacity = '0';
+      // Local Intelligent Moroccan Dispatch Engine
+      setTimeout(() => {
+        const lower = order.toLowerCase();
+        let reply = '';
+        if (lower.includes('كود') || lower.includes('برمج') || lower.includes('تطبيق') || lower.includes('dofily')) {
+          reply = 'أمرك مطاع يا سعادة الرئيس! كلفت أمين وسارة (قطاع البرمجة) بتطوير الكود وحفظ النسخة فـ GitHub فالبلاصة!';
+        } else if (lower.includes('قانون') || lower.includes('محامي') || lower.includes('عقد')) {
+          reply = 'حاضر يا سعادة الرئيس! الأستاذ القانوني (الوكيل 36) تحرك لدراسة البنود وحماية الملكية الفكرية ومطابقة CNDP!';
+        } else if (lower.includes('بيع') || lower.includes('فلوس') || lower.includes('واتساب') || lower.includes('cod')) {
+          reply = 'الهدف فـ المرمى يا سعادة المدير! إيمان ومهدي أطلقو حملة المبيعات وتأكيد طلبيات الدفع عند الاستلام فالمغرب!';
+        } else if (lower.includes('ديزاين') || lower.includes('لوغو') || lower.includes('تصميم')) {
+          reply = 'علم وينفذ يا سعادة الرئيس! ريم (وكيلة التصميم) استلمات المهمة دابا وبدات تصاوب الواجهة الفاخرة!';
+        } else if (lower.includes('اجتماع') || lower.includes('war room')) {
+          reply = 'حالة استنفار قصوى فـ المقر! تم جمع الوكلاء الـ 36 فـ قاعة WAR ROOM للاجتماع العاجل مع سعادة الرئيس!';
         } else {
-          overlay.style.opacity = '1';
-          const x = (tempV.x * 0.5 + 0.5) * window.innerWidth;
-          const y = (-(tempV.y * 0.5) + 0.5) * window.innerHeight;
-          overlay.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+          reply = `استلمت أمرك يا سعادة الرئيس: "${order}". وزعت التوجيهات على الوكلاء المعنيين فـ المقر والكل فـ حالة عمل قصوى!`;
         }
-      });
-
-      renderer.render(scene, camera);
+        feedEl.innerHTML = `<strong>البوس:</strong> ${reply}`;
+      }, 500);
     }
-
-    window.addEventListener('resize', () => {
-      camera.fov = getFov();
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      spherical.radius = isMobilePortrait() ? 32 : 24;
-      updateCamera();
-    });
-
-    renderLoop();
   </script>
 </body>
 </html>
