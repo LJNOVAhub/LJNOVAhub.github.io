@@ -789,3 +789,24 @@
         } else {
           overlay.style.opacity = '1';
           const x = (tempProjVector.x * 0.5 + 0.5) * window.innerWidth;
+          const y = (-(tempProjVector.y * 0.5) + 0.5) * window.innerHeight;
+          overlay.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.fov = calculateFov();
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      spherical.radius = isMobilePortrait() ? 32 : 25;
+      updateCameraPosition();
+    });
+
+    renderLoop();
+  </script>
+</body>
+</html>
