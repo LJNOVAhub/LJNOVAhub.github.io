@@ -1,287 +1,791 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LJNOVA - HQ 3D</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <style>
-        body { background-color: #030712; color: #fff; font-family: Tahoma, sans-serif; overflow: hidden; margin: 0; touch-action: none; }
-        #canvas-container { position: absolute; inset: 0; z-index: 1; }
-        .ui-layer { position: relative; z-index: 10; pointer-events: none; }
-        .interactive { pointer-events: auto; }
-        .glass { background: rgba(10, 18, 35, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(56, 189, 248, 0.3); }
-        #labels-container { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
-        .agent-tag {
-            position: absolute; transform: translate(-50%, -100%);
-            background: rgba(5, 12, 26, 0.88); border: 1px solid #38bdf8;
-            color: #fff; padding: 2px 6px; border-radius: 4px;
-            font-size: 10px; font-weight: bold; white-space: nowrap;
-            box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
-        }
-        .ceo-tag {
-            border: 1.5px solid #f59e0b;
-            background: rgba(25, 15, 5, 0.92);
-            color: #fbbf24;
-            font-size: 11px;
-            padding: 3px 8px;
-            box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LJNOVA LIVE — المقر التنفيذي الافتراضي ثلاثي الأبعاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --blue: #38bdf8;
+      --blue-dark: #0284c7;
+      --panel-bg: rgba(10, 16, 32, 0.94);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --sidebar-w: 270px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Readex Pro', sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #050814; color: var(--text); position: fixed; inset: 0; }
+
+    /* 3D Canvas */
+    #canvas3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; outline: none; }
+
+    /* Top Stats Bar */
+    .top-header { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; z-index: 20; pointer-events: none; }
+    .brand-pill { background: var(--panel-bg); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 12px; padding: 7px 16px; display: flex; align-items: center; gap: 12px; pointer-events: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+    .brand-name { font-weight: 900; font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .brand-name span { color: var(--gold); }
+    
+    .stats-group { display: flex; align-items: center; gap: 12px; font-size: 0.76rem; font-weight: 700; color: #cbd5e1; border-right: 1px solid var(--border); padding-right: 12px; margin-right: 6px; }
+    .stat-badge { display: flex; align-items: center; gap: 4px; }
+    .stat-badge b { color: var(--gold); }
+
+    .header-btns { display: flex; gap: 8px; pointer-events: auto; }
+    .btn-ui { background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border); color: #fff; padding: 7px 12px; border-radius: 9px; font-size: 0.75rem; font-weight: 800; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 5px; }
+    .btn-ui:hover { border-color: var(--blue); background: rgba(56, 189, 248, 0.15); }
+    .btn-ui.active { background: #0284c7; border-color: #38bdf8; }
+
+    /* Right Sidebar Menu */
+    .sidebar-hq { position: absolute; top: 0; right: 0; bottom: 0; width: min(var(--sidebar-w), 84vw); background: rgba(8, 14, 28, 0.96); backdrop-filter: blur(20px); border-left: 1px solid var(--border); z-index: 50; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: -10px 0 35px rgba(0,0,0,0.85); }
+    .sidebar-hq.open { transform: translateX(0); }
+    
+    .sidebar-head { padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); }
+    .sidebar-head h3 { font-size: 0.92rem; font-weight: 900; color: #fff; }
+    .btn-close-side { background: none; border: none; color: #94a3b8; font-size: 1.3rem; cursor: pointer; }
+
+    .menu-items { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 5px; }
+    .m-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; color: #cbd5e1; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
+    .m-item:hover, .m-item.active { background: rgba(56, 189, 248, 0.12); color: #fff; border-color: rgba(56, 189, 248, 0.3); }
+    .m-item.vip { border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.06); }
+    .m-item.vip:hover { background: rgba(245, 158, 11, 0.15); }
+    .m-tag { font-size: 0.65rem; background: #0284c7; color: #fff; padding: 2px 7px; border-radius: 5px; font-weight: 800; }
+    .m-tag.green { background: #059669; }
+
+    .sidebar-foot { padding: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.25); }
+    .btn-toggle-dn { background: #1e293b; color: #cbd5e1; border: 1px solid var(--border); border-radius: 9px; padding: 9px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-wa-side { background: #25d366; color: white; border: none; border-radius: 9px; padding: 10px; font-size: 0.8rem; font-weight: 800; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px rgba(37,211,102,0.3); }
+
+    /* Bottom Presidential Command Bar */
+    .bottom-dock { position: absolute; bottom: 12px; left: 14px; right: 14px; z-index: 30; display: flex; flex-direction: column; gap: 6px; max-width: 640px; margin: auto; }
+    
+    .feed-bar { background: var(--panel-bg); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 11px; padding: 8px 14px; font-size: 0.74rem; color: #94a3b8; display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.6); }
+    .live-dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 10px #10b981; animation: blink 1.5s infinite; flex-shrink: 0; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .feed-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e2e8f0; font-weight: 500; }
+
+    .input-row { display: flex; gap: 6px; background: var(--panel-bg); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 13px; padding: 5px; box-shadow: 0 6px 24px rgba(0,0,0,0.7); }
+    .input-row input { flex: 1; background: transparent; border: none; outline: none; padding: 8px 12px; color: #fff; font-size: 0.85rem; font-weight: 500; }
+    .input-row input::placeholder { color: #64748b; font-size: 0.78rem; }
+    .btn-send { background: linear-gradient(135deg, var(--gold) 0%, #d97706 100%); color: #000; border: none; padding: 8px 16px; border-radius: 9px; font-weight: 800; font-size: 0.82rem; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+    .btn-send:hover { transform: scale(1.02); filter: brightness(1.1); }
+
+    /* 3D Floating Name & Emoji Badges */
+    #overlaysContainer { position: absolute; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+    .agent-overlay { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; transition: opacity 0.2s; will-change: transform; pointer-events: auto; cursor: pointer; }
+    .agent-badge { background: rgba(8, 14, 28, 0.95); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.18); border-radius: 14px; padding: 2px 7px; font-size: 0.62rem; font-weight: 800; color: #fff; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.8); display: flex; align-items: center; gap: 4px; transition: 0.2s; }
+    .agent-overlay:hover .agent-badge { border-color: var(--blue); transform: scale(1.08); background: #0b1535; }
+    .agent-badge.ceo { border-color: var(--gold); color: var(--gold); }
+    .agent-badge.lawyer { border-color: #38bdf8; color: #38bdf8; }
+
+    /* Modals */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; backdrop-filter: blur(6px); justify-content: center; align-items: center; padding: 15px; }
+    .modal-box { background: #0b132b; border: 1.5px solid var(--border); border-radius: 16px; padding: 20px; width: 100%; max-width: 440px; box-shadow: 0 10px 40px rgba(0,0,0,0.9); }
+    .modal-box h3 { font-size: 1.1rem; color: #fff; margin-bottom: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .modal-box p { font-size: 0.78rem; color: #94a3b8; line-height: 1.5; margin-bottom: 12px; }
+    .modal-box label { font-size: 0.8rem; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 4px; }
+    .modal-box input { width: 100%; padding: 10px; background: #0f172a; border: 1px solid var(--border); border-radius: 8px; color: #fff; margin-bottom: 12px; font-size: 0.85rem; outline: none; }
+    .modal-box input:focus { border-color: var(--blue); }
+    .btn-modal-action { width: 100%; background: #0284c7; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+    .btn-modal-action:hover { background: #0369a1; }
+    .btn-close-modal { width: 100%; background: none; border: none; color: #64748b; font-size: 0.78rem; cursor: pointer; margin-top: 8px; font-weight: 700; }
+  </style>
 </head>
-<body class="h-screen w-screen flex flex-col justify-between">
+<body>
 
-    <div id="canvas-container"></div>
-    <div id="labels-container"></div>
-
-    <!-- واجهة التحكم العلوية -->
-    <div class="ui-layer h-full w-full flex flex-col justify-between p-3">
-        <header class="flex justify-between items-center glass p-2.5 rounded-xl interactive">
-            <div class="flex items-center gap-2">
-                <span class="bg-amber-500 text-black px-2 py-0.5 rounded font-black text-xs">HQ OS</span>
-                <h1 class="text-base font-black text-white tracking-wider">⚡ LJNOVA</h1>
-            </div>
-            <div class="flex items-center gap-2 text-xs font-bold">
-                <div class="bg-slate-900/90 px-2.5 py-1 rounded-lg border border-amber-500/40 text-amber-400">💰 $49,494</div>
-                <div class="bg-slate-900/90 px-2.5 py-1 rounded-lg border border-sky-500/40 text-sky-400">👥 36/36 نشط</div>
-            </div>
-        </header>
-
-        <!-- لوحة الأوامر السفلية -->
-        <footer class="flex flex-col gap-2 interactive">
-            <div class="glass p-2.5 rounded-xl flex flex-col gap-2">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="text-emerald-400 font-bold flex items-center gap-1.5">
-                        <span class="w-2 h-2 bg-emerald-400 rounded-full animate-ping"></span>
-                        البوس (NOVA CEO): المقر جاهز (اسحب للتدوير 360°)
-                    </span>
-                </div>
-                <div class="flex gap-2">
-                    <input id="cmdInput" type="text" placeholder="أمر مباشر للمدير التنفيذي (اجتماع، برمجة)..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
-                    <button onclick="sendOrder()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs whitespace-nowrap">إصدار الأمر ⚡</button>
-                    <a href="https://wa.me/" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center justify-center">واتساب</a>
-                </div>
-            </div>
-        </footer>
+  <!-- Top Floating Controls & Data HUD -->
+  <header class="top-header">
+    <div class="brand-pill">
+      <div class="brand-name">⚡ LJNOVA <span>HQ OS</span></div>
+      <div class="stats-group">
+        <div class="stat-badge">👥 <b>36/36</b> وكيل نشط</div>
+        <div class="stat-badge">💰 <b>$49,494</b> <small style="color:#64748b; font-size:0.65rem;">(DEMO)</small></div>
+      </div>
     </div>
 
-    <script>
-        const container = document.getElementById('canvas-container');
-        const labelsContainer = document.getElementById('labels-container');
-        
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x050a15);
-        scene.fog = new THREE.FogExp2(0x050a15, 0.011);
+    <div class="header-btns">
+      <button class="btn-ui" onclick="toggleCameraPreset('overview')">📐 نظرة شاملة</button>
+      <button class="btn-ui" onclick="openApiSettings()">⚙️ Google AI API</button>
+      <button class="btn-ui" onclick="toggleSidebar()">☰ نظام الشركة</button>
+    </div>
+  </header>
 
-        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(0, 32, 42);
+  <!-- Right Sidebar Menu -->
+  <aside class="sidebar-hq" id="sidebar">
+    <div class="sidebar-head">
+      <h3>🏛️ نظام شركة LJNOVA</h3>
+      <button class="btn-close-side" onclick="toggleSidebar()">✕</button>
+    </div>
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.shadowMap.enabled = true;
-        container.appendChild(renderer.domElement);
+    <div class="menu-items">
+      <div class="m-item active" onclick="flyTo('ceo')">
+        <span>👑 مكتب المدير العام (NOVA)</span>
+        <span class="m-tag">القيادة</span>
+      </div>
+      <div class="m-item vip" onclick="flyTo('warroom')">
+        <span>🛡️ قاعة الاجتماعات (WAR ROOM)</span>
+        <span class="m-tag green">14 مقعد</span>
+      </div>
+      <div class="m-item" onclick="flyTo('lawyer')">
+        <span>⚖️ الشؤون القانونية (الوكيل 36)</span>
+        <span class="m-tag">محامي</span>
+      </div>
+      <div class="m-item" onclick="flyTo('tech')">
+        <span>💻 قطاع البرمجة والتطبيقات</span>
+        <span class="m-tag">Dev</span>
+      </div>
+      <div class="m-item" onclick="flyTo('sales')">
+        <span>📦 مبيعات COD والتجارة</span>
+        <span class="m-tag">Sales</span>
+      </div>
+      <div class="m-item" onclick="flyTo('media')">
+        <span>🎨 ستوديو التصميم والميديا</span>
+      </div>
+      <div class="m-item" onclick="flyTo('lounge')">
+        <span>☕ استراحة القهوة</span>
+      </div>
+      <div class="m-item" onclick="flyTo('overview')">
+        <span>📐 إعادة ضبط الكاميرا الرئيسية</span>
+      </div>
+      <div class="m-item" onclick="window.open('https://ljnovahub.github.io/dofily/', '_blank')">
+        <span>📄 نظام Dofily Pro</span>
+        <span class="m-tag green">شغال</span>
+      </div>
+      <div class="m-item" onclick="window.open('https://ljnovahub.github.io/semsar/', '_blank')">
+        <span>🏢 منصة Semsar سمسار</span>
+        <span class="m-tag green">شغال</span>
+      </div>
+    </div>
 
-        // تحكم 360 درجة
-        const controls = new THREE.OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.05;
-        controls.maxPolarAngle = Math.PI / 2 - 0.05;
-        controls.minDistance = 12;
-        controls.maxDistance = 75;
+    <div class="sidebar-foot">
+      <button class="btn-toggle-dn" onclick="toggleDayNight()">
+        <span id="dnIcon">🌙</span> وضع الإضاءة (ليل / نهار)
+      </button>
+      <a id="sideWaBtn" href="https://wa.me/?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%8A%D8%A7%20%D8%A7%D9%84%D8%A8%D9%88%D8%B3%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%A3%D9%85%D8%B1%20%D9%84%D9%84%D8%B4%D8%B1%D9%83%D8%A9%3A%20" target="_blank" class="btn-wa-side">
+        💬 الخط المباشر فـ WhatsApp
+      </a>
+    </div>
+  </aside>
 
-        // الإضاءة
-        scene.add(new THREE.AmbientLight(0x334155, 1.8));
-        
-        // إضاءة ذهبية خاصة بمكتب الرئيس التنفيذي
-        const ceoLight = new THREE.PointLight(0xf59e0b, 3, 25);
-        ceoLight.position.set(0, 10, -16);
-        scene.add(ceoLight);
+  <!-- Fullscreen 3D Canvas -->
+  <canvas id="canvas3d"></canvas>
 
-        const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.5);
-        dirLight.position.set(20, 40, 20);
-        scene.add(dirLight);
+  <!-- 3D Overlays Container -->
+  <div id="overlaysContainer"></div>
 
-        // أرضية المقر + شبكة هندسية
-        const floor = new THREE.Mesh(
-            new THREE.PlaneGeometry(80, 80),
-            new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.2 })
-        );
-        floor.rotation.x = -Math.PI / 2;
-        scene.add(floor);
+  <!-- Bottom Presidential Command Dock -->
+  <footer class="bottom-dock">
+    <div class="feed-bar">
+      <div class="live-dot"></div>
+      <div class="feed-text" id="feedText">المقر التنفيذي 3D المباشر جاهز: 36 وكيلاً في مواقعهم، شاشات البيانات نشطة، واستجابة فورية للأوامر.</div>
+    </div>
 
-        const grid = new THREE.GridHelper(80, 40, 0x1e293b, 0x0f172a);
-        grid.position.y = 0.02;
-        scene.add(grid);
+    <div class="input-row">
+      <input type="text" id="cmdInput" placeholder="أمر مباشر للرئيس التنفيذي (مثال: برمج أداة، اجتماع عاجل، فحص قانوني، بيع...)" onkeydown="if(event.key==='Enter') executeOrder()">
+      <button class="btn-send" onclick="executeOrder()">إصدار الأمر ⚡</button>
+    </div>
+  </footer>
 
-        // قائمة الـ 36 وكيل (الأول هو الرئيس التنفيذي، والباقي 35 وكيل)
-        const agentsData = [
-            "👑 عمر / CEO NOVA (الرئيس التنفيذي)",
-            "الأستاذ / SEC", "يوسف التازي / STRAT", "أمين / ATLAS", "فاطمة / DATA", "ليلى / AI",
-            "سمير / OPTS", "نورة / HR", "كريم / DEV-1", "سارة / UX", "طارق / CYBER", "هدى / MARKETING",
-            "ياسين / CLOUD", "مريم / FINANCE", "حمزة / BOT-1", "زينب / CONTENT", "عادل / API", "سلمى / QA",
-            "بدر / DB-ADMIN", "إيمان / RESEARCH", "رشيد / NET", "خديجة / LEGAL", "مراد / SALES", "هند / SUPPORT",
-            "أنس / ML-OPS", "نسرين / SEO", "وليد / BACKEND", "شيماء / FRONTEND", "عثمان / AUDIT", "ابتسام / PR",
-            "معاذ / SCRIPT", "فدوى / DESIGN", "إلياس / NODE", "صفاء / ANALYTICS", "زكرياء / CORE", "الوكيل 36 / GUARD"
-        ];
+  <!-- Modal: Employee Profile & Assignment -->
+  <div class="modal-backdrop" id="agentModal">
+    <div class="modal-box">
+      <h3 id="modalAgentName">الملف التعريفي للوكيل</h3>
+      <p id="modalAgentRole" style="color:var(--blue); font-weight:700; margin-bottom:8px;"></p>
+      <div style="background:#0f172a; padding:10px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px;">
+        <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">الحالة المباشرة:</div>
+        <div id="modalAgentStatus" style="font-weight:700; color:#34d399; font-size:0.85rem;"></div>
+      </div>
+      <label>تكليف الوكيل بمهمة مخصصة:</label>
+      <input type="text" id="agentTaskInput" placeholder="اكتب المهمة هنا...">
+      <button class="btn-modal-action" onclick="assignTaskToAgent()">إرسال التكليف المباشر للوكيل</button>
+      <button class="btn-close-modal" onclick="closeAgentModal()">إغلاق النافذة</button>
+    </div>
+  </div>
 
-        const agentsObjects = [];
-        const screens = [];
+  <!-- Modal: Google AI Studio API Key Configuration -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-box">
+      <h3>⚙️ إعدادات Google AI Studio (Gemini API)</h3>
+      <p>أدخل مفتاح API الخاص بك من Google AI Studio لتحويل ردود الوكلاء إلى ذكاء اصطناعي حي ومباشر عبر نموذج Gemini 1.5 Flash. يتم تخزين المفتاح محلياً في متصفحك فقط.</p>
+      <label>مفتاح Gemini API Key:</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+      <button class="btn-modal-action" onclick="saveApiKey()">حفظ وتفعيل الاتصال الحي ✅</button>
+      <button class="btn-close-modal" onclick="closeApiSettings()">إلغاء</button>
+    </div>
+  </div>
 
-        // دالة بناء مكتب مستقل لكل وكيل
-        function createIndividualOffice(x, z, name, isCEO = false) {
-            const group = new THREE.Group();
-            group.position.set(x, 0, z);
+  <!-- Three.js (r128) Global Standalone Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-            // إذا كان الرئيس التنفيذي: منصة خاصة فخمة معزولة
-            if (isCEO) {
-                const platform = new THREE.Mesh(
-                    new THREE.BoxGeometry(8, 0.5, 6),
-                    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.2 })
-                );
-                platform.position.y = 0.25;
-                group.add(platform);
+  <script>
+    // ==========================================
+    // 1. ENGINE INITIALIZATION & ADAPTIVE CAMERA
+    // ==========================================
+    const canvas = document.getElementById('canvas3d');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050814);
+    scene.fog = new THREE.FogExp2(0x050814, 0.015);
 
-                // حواف مضيئة ذهبية للمنصة
-                const border = new THREE.Mesh(
-                    new THREE.BoxGeometry(8.2, 0.1, 6.2),
-                    new THREE.MeshBasicMaterial({ color: 0xf59e0b })
-                );
-                border.position.y = 0.05;
-                group.add(border);
-            }
+    const isMobilePortrait = () => window.innerHeight > window.innerWidth;
+    const calculateFov = () => isMobilePortrait() ? 65 : 42;
 
-            const yOffset = isCEO ? 0.5 : 0;
+    const camera = new THREE.PerspectiveCamera(calculateFov(), window.innerWidth / window.innerHeight, 0.5, 120);
 
-            // المكتب (أكبر وأفخم للرئيس التنفيذي)
-            const deskWidth = isCEO ? 4.5 : 2.8;
-            const deskDepth = isCEO ? 2.0 : 1.4;
-            const deskColor = isCEO ? 0x0f172a : 0x334155;
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-            const desk = new THREE.Mesh(
-                new THREE.BoxGeometry(deskWidth, 0.9, deskDepth),
-                new THREE.MeshStandardMaterial({ color: deskColor, roughness: 0.3, metalness: 0.5 })
-            );
-            desk.position.y = yOffset + 0.45;
-            group.add(desk);
+    // ==========================================
+    // 2. LIVE DYNAMIC SCREEN TEXTURE (KIMITLY HUD)
+    // ==========================================
+    const screenCanvas = document.createElement('canvas');
+    screenCanvas.width = 256; screenCanvas.height = 128;
+    const sCtx = screenCanvas.getContext('2d');
+    const screenTexture = new THREE.CanvasTexture(screenCanvas);
 
-            // الشاشة المضيئة
-            const screenWidth = isCEO ? 2.6 : 1.6;
-            const screenColor = isCEO ? 0xf59e0b : 0x38bdf8;
-            const screen = new THREE.Mesh(
-                new THREE.BoxGeometry(screenWidth, 0.95, 0.08),
-                new THREE.MeshBasicMaterial({ color: screenColor })
-            );
-            screen.position.set(0, yOffset + 1.38, -0.35);
-            group.add(screen);
-            screens.push({ mesh: screen, isCEO });
+    let streamOffset = 0;
+    function updateScreenStream() {
+      streamOffset += 1.3;
+      sCtx.fillStyle = '#0a1428';
+      sCtx.fillRect(0, 0, 256, 128);
 
-            // الكرسي
-            const chair = new THREE.Mesh(
-                new THREE.BoxGeometry(0.9, 1.1, 0.2),
-                new THREE.MeshStandardMaterial({ color: isCEO ? 0xb45309 : 0x1e293b })
-            );
-            chair.position.set(0, yOffset + 0.8, 0.95);
-            group.add(chair);
+      sCtx.fillStyle = '#38bdf8';
+      sCtx.font = 'bold 10px monospace';
+      sCtx.fillText('>> LJNOVA AI CORE [36 AGENTS]', 8, 18 - (streamOffset % 120));
+      sCtx.fillStyle = '#10b981';
+      sCtx.fillText('STATUS: ONLINE • 60 FPS HD', 8, 36 - (streamOffset % 120));
+      sCtx.fillStyle = '#f59e0b';
+      sCtx.fillText('REVENUE: $49,494.00 (DEMO)', 8, 54 - (streamOffset % 120));
+      sCtx.fillStyle = '#38bdf8';
+      sCtx.fillText('WAR ROOM: DISPATCH ACTIVE', 8, 72 - (streamOffset % 120));
+      sCtx.fillStyle = '#a855f7';
+      sCtx.fillText('LAWYER 36: IP COMPLIANT', 8, 90 - (streamOffset % 120));
+      sCtx.fillStyle = '#ec4899';
+      sCtx.fillText('DOFILY PRO: TRAFFIC OK', 8, 108 - (streamOffset % 120));
+      screenTexture.needsUpdate = true;
+    }
 
-            // الشخصية (الوكيل جالس وخدام)
-            const agentGroup = new THREE.Group();
-            agentGroup.position.set(0, yOffset, 0.6);
+    // ==========================================
+    // 3. ZERO-DEPENDENCY NATIVE ORBIT CONTROLLER
+    // ==========================================
+    let isDragging = false, lastMouse = { x: 0, y: 0 };
+    let spherical = { radius: isMobilePortrait() ? 32 : 25, theta: -0.38, phi: Math.PI / 3.3 };
+    let cameraTarget = new THREE.Vector3(0, 0.6, 0);
 
-            const body = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.28, 0.32, 0.85, 16),
-                new THREE.MeshStandardMaterial({ color: isCEO ? 0xf59e0b : 0x475569 })
-            );
-            body.position.y = 0.75;
-            agentGroup.add(body);
+    function updateCameraPosition() {
+      spherical.phi = Math.max(0.12, Math.min(Math.PI / 2.05, spherical.phi));
+      spherical.radius = Math.max(6, Math.min(50, spherical.radius));
+      camera.position.x = cameraTarget.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+      camera.position.y = cameraTarget.y + spherical.radius * Math.cos(spherical.phi);
+      camera.position.z = cameraTarget.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+      camera.lookAt(cameraTarget);
+    }
+    updateCameraPosition();
 
-            const head = new THREE.Mesh(
-                new THREE.SphereGeometry(0.24, 16, 16),
-                new THREE.MeshStandardMaterial({ color: 0xfde047 })
-            );
-            head.position.y = 1.38;
-            agentGroup.add(head);
+    canvas.addEventListener('mousedown', e => { isDragging = true; lastMouse = { x: e.clientX, y: e.clientY }; });
+    window.addEventListener('mouseup', () => isDragging = false);
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      spherical.theta -= (e.clientX - lastMouse.x) * 0.0055;
+      spherical.phi -= (e.clientY - lastMouse.y) * 0.0055;
+      updateCameraPosition();
+      lastMouse = { x: e.clientX, y: e.clientY };
+    });
 
-            group.add(agentGroup);
-            scene.add(group);
+    canvas.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) { isDragging = true; lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }
+    }, { passive: true });
+    window.addEventListener('touchend', () => isDragging = false);
+    window.addEventListener('touchmove', e => {
+      if (!isDragging || e.touches.length !== 1) return;
+      spherical.theta -= (e.touches[0].clientX - lastMouse.x) * 0.0055;
+      spherical.phi -= (e.touches[0].clientY - lastMouse.y) * 0.0055;
+      updateCameraPosition();
+      lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
 
-            // بطاقة الاسم فوق المكتب
-            const tag = document.createElement('div');
-            tag.className = isCEO ? 'agent-tag ceo-tag' : 'agent-tag';
-            tag.textContent = name;
-            labelsContainer.appendChild(tag);
+    window.addEventListener('wheel', e => {
+      spherical.radius += e.deltaY * 0.025;
+      updateCameraPosition();
+    }, { passive: true });
 
-            agentsObjects.push({ group, agentGroup, tag, yOffset, isCEO });
+    // ==========================================
+    // 4. ARCHITECTURAL LIGHTING & ATMOSPHERE
+    // ==========================================
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffedd5, 0.85);
+    sunLight.position.set(14, 24, 14);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    scene.add(sunLight);
+
+    let isNightMode = true;
+    function toggleDayNight() {
+      isNightMode = !isNightMode;
+      document.getElementById('dnIcon').innerText = isNightMode ? '🌙' : '☀️';
+      scene.background.setHex(isNightMode ? 0x050814 : 0x60a5fa);
+      scene.fog.color.setHex(isNightMode ? 0x050814 : 0x60a5fa);
+      ambientLight.intensity = isNightMode ? 0.55 : 0.95;
+      sunLight.intensity = isNightMode ? 0.85 : 1.35;
+    }
+
+    // ==========================================
+    // 5. CORPORATE ENVIRONMENT (EXACT REFERENCE)
+    // ==========================================
+    // Outer Grey Tile Floor
+    const outerTile = new THREE.Mesh(
+      new THREE.PlaneGeometry(44, 34),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.1 })
+    );
+    outerTile.rotation.x = -Math.PI / 2;
+    outerTile.receiveShadow = true;
+    scene.add(outerTile);
+
+    // Inner Royal Blue Carpet (Reference Signature)
+    const blueCarpet = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 22),
+      new THREE.MeshStandardMaterial({ color: 0x0f2552, roughness: 0.85 })
+    );
+    blueCarpet.rotation.x = -Math.PI / 2;
+    blueCarpet.position.set(0, 0.02, 0);
+    blueCarpet.receiveShadow = true;
+    scene.add(blueCarpet);
+
+    // Architectural Perimeter Walls
+    const backWall = new THREE.Mesh(
+      new THREE.BoxGeometry(44, 8, 0.3),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 })
+    );
+    backWall.position.set(0, 4, -17);
+    scene.add(backWall);
+
+    // Windows with Night City Skyline Glow
+    function makeCitySkylineWindow(x) {
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.8, 0.1), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      frame.position.set(x, 4.4, -16.8);
+      scene.add(frame);
+
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 3.4), new THREE.MeshBasicMaterial({ color: 0x1e3a8a }));
+      glass.position.set(x, 4.4, -16.74);
+      scene.add(glass);
+    }
+    makeCitySkylineWindow(-12);
+    makeCitySkylineWindow(12);
+
+    // Wall Bookshelf
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.8, 0.6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+    shelf.position.set(-5, 2.2, -16.6);
+    scene.add(shelf);
+
+    // Glass Partitions for Executive Boardroom
+    const glassMaterial = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, roughness: 0.1, transmission: 0.6 });
+    function makeGlassPartition(w, h, x, z, rotY = 0) {
+      const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), glassMaterial);
+      g.position.set(x, h / 2, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+    }
+    makeGlassPartition(13, 2.5, 0, -5.2);
+    makeGlassPartition(6, 2.5, -6.5, -8.2, Math.PI / 2);
+
+    // Central Circular Boardroom Table
+    const warTable = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 0.15, 32), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.3, roughness: 0.3 }));
+    warTable.position.set(0, 1.05, -8.5);
+    warTable.castShadow = true;
+    scene.add(warTable);
+
+    const tableRing = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.2, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
+    tableRing.rotation.x = -Math.PI / 2;
+    tableRing.position.set(0, 1.14, -8.5);
+    scene.add(tableRing);
+
+    // Executive Lounge Sofa
+    const sofa = new THREE.Mesh(new THREE.BoxGeometry(5, 0.65, 1.4), new THREE.MeshStandardMaterial({ color: 0x3730a3, roughness: 0.8 }));
+    sofa.position.set(0, 0.35, 9.5);
+    sofa.castShadow = true;
+    scene.add(sofa);
+
+    // Potted Office Plants (Ficus in White Pots)
+    function makePlantPot(x, z) {
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.25, 0.75, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+      pot.position.set(x, 0.38, z);
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.65, 12, 12), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.6 }));
+      leaf.scale.set(1, 1.35, 1);
+      leaf.position.set(x, 1.05, z);
+      scene.add(pot);
+      scene.add(leaf);
+    }
+    makePlantPot(-15, -13); makePlantPot(15, -13); makePlantPot(-13, 10); makePlantPot(13, 10);
+    makePlantPot(6.5, -5.5);
+
+    // ==========================================
+    // 6. MODERN WHITE WORKSTATIONS & DESK LAMPS
+    // ==========================================
+    const deskWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 });
+    const screenMat = new THREE.MeshBasicMaterial({ map: screenTexture });
+    const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+    function createWorkstation(x, z, rotY = 0) {
+      const g = new THREE.Group();
+
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.08, 1.1), deskWhiteMat);
+      top.position.y = 1.05;
+      top.castShadow = true;
+      g.add(top);
+
+      const legGeo = new THREE.BoxGeometry(0.05, 1.05, 0.05);
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+      [[-1, -0.45], [1, -0.45], [-1, 0.45], [1, 0.45]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(legGeo, legMat);
+        leg.position.set(lx, 0.52, lz);
+        g.add(leg);
+      });
+
+      const monFrame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.62, 0.04), legMat);
+      monFrame.position.set(0, 1.52, -0.25);
+      g.add(monFrame);
+
+      const monDisplay = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 0.56), screenMat);
+      monDisplay.position.set(0, 1.52, -0.22);
+      g.add(monDisplay);
+
+      const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02), legMat);
+      lampBase.position.set(-0.88, 1.1, -0.2);
+      g.add(lampBase);
+      const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.16, 12), lampGlowMat);
+      lampShade.position.set(-0.88, 1.35, -0.15);
+      lampShade.rotation.x = Math.PI / 4;
+      g.add(lampShade);
+
+      const pLight = new THREE.PointLight(0xfef08a, 0.65, 5);
+      pLight.position.set(x - 0.88, 1.35, z - 0.15);
+      scene.add(pLight);
+
+      const kb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.015, 0.2), new THREE.MeshBasicMaterial({ color: 0x1e293b }));
+      kb.position.set(0, 1.1, 0.15);
+      g.add(kb);
+
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+    }
+
+    const podLayout = [
+      { x: -6.5, z: -1.5, rot: 0 },
+      { x: -6.5, z: 2.5, rot: 0 },
+      { x: -6.5, z: 6.5, rot: 0 },
+      { x: 0, z: -0.5, rot: Math.PI },
+      { x: 0, z: 3.5, rot: Math.PI },
+      { x: 6.5, z: -1.5, rot: 0 },
+      { x: 6.5, z: 2.5, rot: 0 },
+      { x: 6.5, z: 6.5, rot: 0 }
+    ];
+    podLayout.forEach(p => createWorkstation(p.x, p.z, p.rot));
+
+    // ==========================================
+    // 7. REALISTIC HUMANOID CHARACTERS ROSTER
+    // ==========================================
+    // Separate CEO + 36 Agents accurately categorized
+    const ceoData = { id: 'ceo', name: 'عمر / NOVA', role: 'الرئيس التنفيذي (CEO)', dept: 'القيادة العليا', emoji: '👑', x: 0, z: -7, rot: Math.PI, skin: 0xfbd38d, shirt: 0x0f172a, isCeo: true };
+    
+    const agentsData = [
+      // Executive Suite
+      { id: 'lawyer', name: 'المحامي (36)', role: 'محامي الشركة والمستشار القضائي', dept: 'الشؤون القانونية', emoji: '⚖️', x: 2, z: -8.5, rot: Math.PI + 0.8, skin: 0xf6ad55, shirt: 0x1e293b },
+      { id: 'strat', name: 'يوسف التازي', role: 'المستشار الاستراتيجي', dept: 'التخطيط الاستراتيجي', emoji: '🧐', x: -2, z: -8.5, rot: Math.PI - 0.8, skin: 0xfbd38d, shirt: 0x334155 },
+
+      // Department 1: Tech & Cyber
+      { id: 'coder', name: 'أمين / ATLAS', role: 'مهندس البرمجة والتطبيقات', dept: 'التكنولوجيا', emoji: '💻', x: -6.5, z: -2.3, rot: Math.PI, skin: 0xfbd38d, shirt: 0x2563eb },
+      { id: 'sec', name: 'كريم', role: 'خبير الأمن السيبراني', dept: 'التكنولوجيا', emoji: '🛡️', x: -6.5, z: 1.7, rot: Math.PI, skin: 0xed8936, shirt: 0xdc2626 },
+      { id: 'auto', name: 'ياسين', role: 'وكيل الأتمتة والـ AI', dept: 'التكنولوجيا', emoji: '⚡', x: -6.5, z: 5.7, rot: Math.PI, skin: 0xfbd38d, shirt: 0x7c3aed },
+
+      // Department 2: Commercial & Sales
+      { id: 'sales', name: 'إيمان / LYRA', role: 'وكيلة البيع والـ Closing فالواتساب', dept: 'المبيعات', emoji: '💬', x: 6.5, z: 1.7, rot: Math.PI, skin: 0xfbd38d, shirt: 0x10b981 },
+      { id: 'cod', name: 'مهدي', role: 'وكيل التجارة و COD فالمغرب', dept: 'المبيعات', emoji: '📦', x: 6.5, z: 5.7, rot: Math.PI, skin: 0xdd6b20, shirt: 0xd97706 },
+
+      // Department 3: Media & Design
+      { id: 'designer', name: 'ريم / ZENO', role: 'وكيلة التصميم و UI/UX', dept: 'الميديا', emoji: '🎨', x: 6.5, z: -2.3, rot: Math.PI, skin: 0xfbb6ce, shirt: 0xec4899 },
+      { id: 'video', name: 'خديجة', role: 'وكيلة الفيديوهات والـ Reels', dept: 'الميديا', emoji: '🎬', x: 0, z: 0.3, rot: 0, skin: 0xfbd38d, shirt: 0x8b5cf6 },
+
+      // Department 4: Operations & Finance
+      { id: 'hr', name: 'هاجر العمراني', role: 'مديرة الموارد البشرية RH', dept: 'العمليات', emoji: '💼', x: 0, z: 4.3, rot: 0, skin: 0xfbb6ce, shirt: 0x0284c7 },
+      { id: 'finance', name: 'نادية الفاسي', role: 'وكيلة المالية والمحاسبة', dept: 'المالية', emoji: '💰', x: -8.8, z: 2.5, rot: Math.PI / 2, skin: 0xfbd38d, shirt: 0x059669 },
+      { id: 'research', name: 'زكريا / ORION', role: 'وكيل البحث والـ SEO فـ Google', dept: 'الاستخبارات', emoji: '📊', x: 8.8, z: 2.5, rot: -Math.PI / 2, skin: 0xfbd38d, shirt: 0x4f46e5 }
+    ];
+
+    const allEntityData = [ceoData, ...agentsData];
+    const agentEntityObjects = [];
+    const overlaysContainer = document.getElementById('overlaysContainer');
+
+    allEntityData.forEach(data => {
+      const g = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: data.skin, roughness: 0.5 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: data.shirt, roughness: 0.6 });
+
+      // Anatomical Torso & Suit
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.75, 0.4), shirtMat);
+      body.position.y = 1.05;
+      body.castShadow = true;
+      g.add(body);
+
+      // Anatomical Head & Hair
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), skinMat);
+      head.position.y = 1.58;
+      head.castShadow = true;
+      g.add(head);
+
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      hair.position.y = 1.62;
+      g.add(hair);
+
+      // Typing Arms
+      const armGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.52);
+      const lArm = new THREE.Mesh(armGeo, shirtMat);
+      lArm.position.set(-0.36, 1.05, 0.15);
+      g.add(lArm);
+
+      const rArm = new THREE.Mesh(armGeo, shirtMat);
+      rArm.position.set(0.36, 1.05, 0.15);
+      g.add(rArm);
+
+      // Ergonomic Swivel Chair
+      const chairMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+      const chairSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.08), chairMat);
+      chairSeat.position.y = 0.65;
+      g.add(chairSeat);
+      const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.8, 0.08), chairMat);
+      chairBack.position.set(0, 1.1, -0.3);
+      g.add(chairBack);
+
+      g.position.set(data.x, 0, data.z);
+      g.rotation.y = data.rot;
+      scene.add(g);
+
+      // Floating 2D Billboard
+      const overlay = document.createElement('div');
+      overlay.className = 'agent-overlay';
+      overlay.id = `overlay-${data.id}`;
+      overlay.innerHTML = `
+        <div class="agent-badge ${data.isCeo ? 'ceo' : (data.id === 'lawyer' ? 'lawyer' : '')}">${data.emoji} ${data.name}</div>
+      `;
+      overlay.onclick = () => openAgentProfile(data);
+      overlaysContainer.appendChild(overlay);
+
+      agentEntityObjects.push({ data, group: g, head, body, lArm, rArm, overlay, baseY: 1.05 });
+    });
+
+    // Walking Patrol Agent (Life & Movement)
+    const walker = new THREE.Group();
+    const wBody = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.35), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+    wBody.position.y = 1.25;
+    walker.add(wBody);
+    const wHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfbd38d }));
+    wHead.position.y = 1.78;
+    walker.add(wHead);
+    const wLegGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.75);
+    const wLegL = new THREE.Mesh(wLegGeo, new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    wLegL.position.set(-0.16, 0.45, 0);
+    walker.add(wLegL);
+    const wLegR = new THREE.Mesh(wLegGeo, new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    wLegR.position.set(0.16, 0.45, 0);
+    walker.add(wLegR);
+    scene.add(walker);
+
+    let walkTime = 0;
+    function animatePatrol() {
+      walkTime += 0.022;
+      walker.position.x = Math.sin(walkTime * 0.5) * 4.5;
+      walker.position.z = Math.cos(walkTime * 0.5) * 3.5;
+      walker.rotation.y = -walkTime * 0.5 + Math.PI / 2;
+      wLegL.rotation.x = Math.sin(walkTime * 5) * 0.45;
+      wLegR.rotation.x = -Math.sin(walkTime * 5) * 0.45;
+    }
+
+    // ==========================================
+    // 8. CAMERA CINEMATIC FLIGHT CONTROLS
+    // ==========================================
+    function flyTo(loc) {
+      if (window.innerWidth <= 900) toggleSidebar();
+      if (loc === 'ceo') animateCamera(10, 0, Math.PI / 3.8, 0, 1.2, -7);
+      else if (loc === 'warroom') animateCamera(12, 0, Math.PI / 3.6, 0, 1.1, -8.5);
+      else if (loc === 'lawyer') animateCamera(8, 0.6, Math.PI / 3.8, 2, 1.2, -8.5);
+      else if (loc === 'tech') animateCamera(13, -Math.PI / 3, Math.PI / 3.5, -6.5, 1.2, 1.5);
+      else if (loc === 'sales') animateCamera(13, Math.PI / 3, Math.PI / 3.5, 6.5, 1.2, 1.5);
+      else if (loc === 'media') animateCamera(10, Math.PI / 3.2, Math.PI / 3.6, 6.5, 1.2, -2);
+      else if (loc === 'lounge') animateCamera(11, Math.PI, Math.PI / 3.4, 0, 1, 9.5);
+      else animateCamera(isMobilePortrait() ? 32 : 25, -0.38, Math.PI / 3.3, 0, 0.6, 0);
+    }
+
+    function toggleCameraPreset(preset) {
+      flyTo(preset);
+    }
+
+    function animateCamera(rad, th, ph, tx, ty, tz) {
+      const sRad = spherical.radius, sTh = spherical.theta, sPh = spherical.phi;
+      const sTarg = cameraTarget.clone();
+      const eTarg = new THREE.Vector3(tx, ty, tz);
+      let t = 0;
+      function step() {
+        t += 0.055;
+        spherical.radius = THREE.MathUtils.lerp(sRad, rad, t);
+        spherical.theta = THREE.MathUtils.lerp(sTh, th, t);
+        spherical.phi = THREE.MathUtils.lerp(sPh, ph, t);
+        cameraTarget.lerpVectors(sTarg, eTarg, t);
+        updateCameraPosition();
+        if (t < 1) requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    // ==========================================
+    // 9. AGENT PROFILE & TASK ASSIGNMENT MODAL
+    // ==========================================
+    let currentSelectedAgent = null;
+    function openAgentProfile(data) {
+      currentSelectedAgent = data;
+      document.getElementById('modalAgentName').innerText = `${data.emoji} ${data.name}`;
+      document.getElementById('modalAgentRole').innerText = `${data.role} • ${data.dept}`;
+      document.getElementById('modalAgentStatus').innerText = `🟢 متاح ومتصل في المقر (إنتاجية 100%)`;
+      document.getElementById('agentTaskInput').value = '';
+      document.getElementById('agentModal').style.display = 'flex';
+    }
+
+    function closeAgentModal() {
+      document.getElementById('agentModal').style.display = 'none';
+    }
+
+    function assignTaskToAgent() {
+      const task = document.getElementById('agentTaskInput').value.trim();
+      if (!task || !currentSelectedAgent) return;
+      closeAgentModal();
+      document.getElementById('feedText').innerText = `تم توجيه التكليف إلى ${currentSelectedAgent.name}: "${task}" • جاري التنفيذ...`;
+      flyTo(currentSelectedAgent.id);
+    }
+
+    // ==========================================
+    // 10. GOOGLE AI STUDIO (GEMINI API) INTEGRATION
+    // ==========================================
+    let geminiKey = localStorage.getItem('ljn_live_gemini_key') || '';
+
+    function openApiSettings() {
+      document.getElementById('apiKeyInput').value = geminiKey;
+      document.getElementById('apiModal').style.display = 'flex';
+    }
+    function closeApiSettings() {
+      document.getElementById('apiModal').style.display = 'none';
+    }
+    function saveApiKey() {
+      const k = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem('ljn_live_gemini_key', k);
+      geminiKey = k;
+      closeApiSettings();
+      alert('✅ تم تفعيل واجهة Google AI Studio بنجاح!');
+      document.getElementById('feedText').innerText = 'تم ربط Google Gemini 1.5 Flash API! الوكلاء يستجيبون بذكاء اصطناعي حي.';
+    }
+
+    // ==========================================
+    // 11. PRESIDENTIAL COMMAND DISPATCHER & WA
+    // ==========================================
+    async function executeOrder() {
+      const input = document.getElementById('cmdInput');
+      const order = input.value.trim();
+      if (!order) return;
+      input.value = '';
+
+      // Update WhatsApp bridge link
+      const waUrl = `https://wa.me/?text=${encodeURIComponent('السلام عليكم يا البوس، هذا هو الأمر الجديد للرئيس: ' + order)}`;
+      document.getElementById('sideWaBtn').href = waUrl;
+
+      const feedEl = document.getElementById('feedText');
+      feedEl.innerText = `جاري المعالجة وتوزيع المهمة من NOVA CEO: "${order}"...`;
+
+      // Live Gemini Execution if Key Provided
+      if (geminiKey) {
+        try {
+          const systemContext = "أنت البوس (NOVA CEO) المدير العام لشركة LJNOVA المكونة من 36 وكيلاً ذكياً. أجب مول الشركة (سعادة الرئيس) بالدارجة المغربية بلهجة تنفيذية محترمة، ووزع المهمة على الوكيل المناسب بدقة.";
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `${systemContext}\n\nأمر الرئيس هو: ${order}` }] }] })
+          });
+          const apiData = await res.json();
+          const reply = apiData.candidates[0].content.parts[0].text;
+          feedEl.innerHTML = `<strong>البوس:</strong> ${reply}`;
+          return;
+        } catch(err) {
+          console.warn("Fallback to local dispatch engine", err);
         }
+      }
 
-        // 1. وضع مكتب الرئيس التنفيذي بوحدو فالصدارة (الأمام)
-        createIndividualOffice(0, -16, agentsData[0], true);
-
-        // 2. وضع باقي الـ 35 وكيل: كل واحد ومكتبو الخاص (5 صفوف × 7 مكاتب = 35 مكتب)
-        let agentIndex = 1;
-        for (let row = 0; row < 5; row++) {
-            for (let col = 0; col < 7; col++) {
-                if (agentIndex >= 36) break;
-                const x = (col - 3) * 5.2;
-                const z = row * 4.8 - 6;
-                createIndividualOffice(x, z, agentsData[agentIndex], false);
-                agentIndex++;
-            }
+      // Local Intelligent Moroccan Engine
+      setTimeout(() => {
+        const lower = order.toLowerCase();
+        let reply = '';
+        if (lower.includes('كود') || lower.includes('برمج') || lower.includes('تطبيق') || lower.includes('dofily')) {
+          reply = 'أمرك مطاع يا سعادة الرئيس! كلفت أمين (وكيل البرمجة) دابا، وهاهو شعل عندو الضوء فـ شاشتو وبدا يكودي!';
+          flyTo('tech');
+        } else if (lower.includes('محامي') || lower.includes('قانون') || lower.includes('عقد')) {
+          reply = 'حاضر يا سعادة الرئيس! محامي الشركة (الوكيل 36) تحرك دابا لدراسة البنود وتأمين مصالحنا!';
+          flyTo('lawyer');
+        } else if (lower.includes('بيع') || lower.includes('فلوس') || lower.includes('واتساب') || lower.includes('cod')) {
+          reply = 'الهدف فـ المرمى يا سعادة الرئيس! إيمان ومهدي أطلقو حملة المبيعات وتأكيد طلبيات COD المغرب!';
+          flyTo('sales');
+        } else if (lower.includes('اجتماع') || lower.includes('war room')) {
+          reply = 'حالة استنفار قصوى! جميع الوكلاء التحقوا بـ قاعة War Room للاجتماع مع سعادة الرئيس!';
+          flyTo('warroom');
+        } else if (lower.includes('قهوة') || lower.includes('استراحة')) {
+          reply = 'أمر رئاسي بالاستراحة! جميع وكلاء الشركة فـ ركن القهوة كيسترجعو النشاط!';
+          flyTo('lounge');
+        } else {
+          reply = `استلمت أمرك يا سعادة الرئيس: "${order}". وزعت المهام على الوكلاء المعنيين والكل فـ حالة تأهب!`;
+          flyTo('ceo');
         }
+        feedEl.innerHTML = `<strong>البوس:</strong> ${reply}`;
+      }, 500);
+    }
 
-        function sendOrder() {
-            const val = document.getElementById('cmdInput').value;
-            if (!val) return;
-            alert("تم إرسال الأمر المباشر لمكتب الرئيس التنفيذي عمر / NOVA: " + val);
-            document.getElementById('cmdInput').value = "";
-        }
+    // ==========================================
+    // 12. MAIN 60 FPS RENDER LOOP
+    // ==========================================
+    let animClock = 0;
+    const tempProjVector = new THREE.Vector3();
 
-        function animate() {
-            requestAnimationFrame(animate);
-            const time = Date.now() * 0.003;
+    function renderLoop() {
+      requestAnimationFrame(renderLoop);
+      animClock += 0.05;
 
-            agentsObjects.forEach((item, idx) => {
-                // حركة الشخصيات
-                item.agentGroup.position.y = item.yOffset + Math.sin(time + idx) * 0.04;
-                item.agentGroup.rotation.y = Math.sin(time * 0.5 + idx) * 0.15;
+      updateScreenStream();
+      animatePatrol();
 
-                // تحديث مكان الاسم 360°
-                const pos = new THREE.Vector3();
-                item.group.getWorldPosition(pos);
-                pos.y += item.yOffset + 2.2;
-                pos.project(camera);
+      // Fluid Human Typing & Breathing Animations
+      agentEntityObjects.forEach(({ head, body, lArm, rArm, overlay, baseY }, idx) => {
+        const breathe = Math.sin(animClock * 2 + idx) * 0.02;
+        body.position.y = baseY + breathe;
+        head.position.y = 1.58 + breathe;
 
-                if (pos.z < 1) {
-                    const x = (pos.x * 0.5 + 0.5) * window.innerWidth;
-                    const y = (-(pos.y * 0.5) + 0.5) * window.innerHeight;
-                    item.tag.style.left = `${x}px`;
-                    item.tag.style.top = `${y}px`;
-                    item.tag.style.display = 'block';
-                } else {
-                    item.tag.style.display = 'none';
-                }
-            });
+        const typingSpeed = 12 + (idx % 3) * 2;
+        lArm.rotation.x = Math.PI / 3.4 + Math.sin(animClock * typingSpeed) * 0.08;
+        rArm.rotation.x = Math.PI / 3.4 - Math.sin(animClock * typingSpeed + 1) * 0.08;
 
-            // وميض الشاشات
-            screens.forEach((scr, idx) => {
-                if (scr.isCEO) {
-                    scr.mesh.material.color.setHSL(0.11, 0.95, 0.5 + Math.sin(time * 2) * 0.1);
-                } else {
-                    scr.mesh.material.color.setHSL(0.55 + Math.sin(time + idx) * 0.05, 0.9, 0.55);
-                }
-            });
+        // Billboards Sync with 3D Head Position
+        head.getWorldPosition(tempProjVector);
+        tempProjVector.y += 0.35;
+        tempProjVector.project(camera);
 
-            controls.update();
-            renderer.render(scene, camera);
-        }
-        animate();
-
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-    </script>
-</body>
-</html>
+        if (tempProjVector.z > 1) {
+          overlay.style.opacity = '0';
+        } else {
+          overlay.style.opacity = '1';
+          const x = (tempProjVector.x * 0.5 + 0.5) * window.innerWidth;
